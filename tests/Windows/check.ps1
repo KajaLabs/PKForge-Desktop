@@ -56,16 +56,16 @@ Check 'it closes' ($null -eq (Get-Process PKForge -ErrorAction SilentlyContinue)
 $saves = Join-Path $env:TEMP 'saves'; New-Item -ItemType Directory -Force $saves | Out-Null
 $save = "$saves\Pokemon - Crystal Version.srm"; Copy-Item "$PSScriptRoot\Pokemon - Crystal Version.srm" $save
 $folders = ConvertTo-Json -Compress -InputObject @(@{ Kind = 0; TreeId = $saves; DisplayName = 'saves' })
-@{ setup_wizard = @{ Type = 'int'; Value = '99' }; second_screen_off = @{ Type = 'bool'; Value = 'true' }; play_style = @{ Type = 'string'; Value = 'Handheld' }
+@{ setup_wizard = @{ Type = 'int'; Value = '99' }; second_screen_off = @{ Type = 'bool'; Value = 'true' }; desktop_play_style = @{ Type = 'string'; Value = 'Touch' }
    watched_emulator_roots = @{ Type = 'string'; Value = $folders } } | ConvertTo-Json | Set-Content "$data\settings.json" -Encoding utf8
 $before = (Get-FileHash $save -Algorithm MD5).Hash
 Start-Process $exe; [void](WaitApp 60); Start-Sleep 15
 [void][Win]::SetForegroundWindow((App).MainWindowHandle); Shot 'home'
-Click 0.5 0.468; Start-Sleep 6; Shot 'box'
-Drag 0.222 0.204 0.4375 0.574; Start-Sleep 4; Shot 'moved'
+Click 0.5 0.3; Start-Sleep 6; Shot 'box'
+Drag 0.199 0.222 0.439 0.435; Start-Sleep 4; Shot 'moved'
 $after = (Get-FileHash $save -Algorithm MD5).Hash
 Check 'a Pokemon dragged is moved and saved' ($before -ne $after); "      $before -> $after"
-RightClick 0.4375 0.574; Start-Sleep 2; Shot 'actions'
+RightClick 0.439 0.435; Start-Sleep 2; Shot 'actions'
 
 $second = Start-Process $exe -PassThru
 Check 'a second start gives way to the first' ($second.WaitForExit(20000))

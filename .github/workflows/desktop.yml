@@ -1,5 +1,6 @@
 # Releases the desktop version: once a day it looks for a new PKForge, brings it in, tests it and publishes the
 # packages, which is where the app finds its updates. A push to the desktop branch publishes one too.
+# It stays a draft, which nobody is offered, until the setup has been tried on Windows.
 name: desktop
 
 on:
@@ -13,8 +14,7 @@ on:
 concurrency: desktop-release
 
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 env:
   GH_TOKEN: ${{ github.token }}
@@ -22,8 +22,14 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      commit: ${{ steps.merge.outputs.commit }}
+      merged: ${{ steps.merge.outputs.merged }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,13 +61,22 @@ jobs:
             echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
       - name: Bring PKForge in
+        id: merge
         if: steps.plan.outputs.tag
         env:
           UPSTREAM_TAG: ${{ steps.plan.outputs.upstream }}
         run: |
+          before=$(git rev-parse HEAD)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           tools/take-upstream.sh "$UPSTREAM_TAG"
+          commit=$(git rev-parse HEAD)
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          if [[ "$commit" != "$before" ]]; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+            # Kept aside until it is released. GitHub may refuse it when PKForge changed its workflows: better now than at the end.
+            git push --force origin HEAD:refs/heads/next
+          fi
       - uses: actions/setup-dotnet@v4
         if: steps.plan.outputs.tag
         with:
@@ -81,22 +96,67 @@ jobs:
           mkdir out
           tar --exclude=.git --exclude=bin --exclude=obj --exclude=./out -czf out/PKForge-desktop-source.tar.gz .
           tools/package-desktop.sh out
-      - name: Publish
+      - name: Draft
         if: steps.plan.outputs.tag
         env:
           TAG: ${{ steps.plan.outputs.tag }}
           UPSTREAM_TAG: ${{ steps.plan.outputs.upstream }}
+          COMMIT: ${{ steps.merge.outputs.commit }}
         run: |
-          # A draft until everything is up: nobody is offered half a release.
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "PKForge Desktop ${TAG#v} (PKForge ${UPSTREAM_TAG#v})" \
+          # One that an earlier run left behind.
+          if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null)" == true ]]; then gh release delete "$TAG" --yes; fi
+          gh release create "$TAG" --draft --target "$COMMIT" --title "PKForge Desktop ${TAG#v} (PKForge ${UPSTREAM_TAG#v})" \
             --notes "Built from [PKForge $UPSTREAM_TAG](https://github.com/sofianeelhor/PKForge/releases/tag/$UPSTREAM_TAG). On Windows, get the setup; it updates itself from here on." \
             out/*.exe out/*.zip out/*.tar.gz
-          gh release edit "$TAG" --draft=false --latest
-      - name: Ask for a hand
-        if: failure() && steps.plan.outputs.tag
-        env:
-          TAG: ${{ steps.plan.outputs.tag }}
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.tag
+        with:
+          name: setup
+          path: out/*-setup.exe
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    needs: build
+    if: needs.build.outputs.tag
+    permissions:
+      contents: read
+    uses: ./.github/workflows/windows.yml
+    with:
+      built: true
+
+  publish:
+    needs: [build, windows]
+    if: needs.build.outputs.tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.build.outputs.tag }}
+      COMMIT: ${{ needs.build.outputs.commit }}
+    steps:
+      - name: Keep the merge
+        if: needs.build.outputs.merged
         run: |
-          title="PKForge Desktop $TAG could not be released by itself"
+          # Refused if the branch went on meanwhile; that push has its own run.
+          gh api -X PATCH "repos/$GH_REPO/git/refs/heads/desktop" -f sha="$COMMIT" -F force=false
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/next"
+      - name: Publish
+        run: gh release edit "$TAG" --draft=false --latest
+
+  ask:
+    needs: [build, windows, publish]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - name: Ask for a hand
+        run: |
+          title="PKForge Desktop ${TAG:-(next version)} could not be released by itself"
           [[ -n "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]] ||
-            gh issue create --title "$title" --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. If it stopped at \"Bring PKForge in\", run tools/take-upstream.sh, settle the files it names and push."
+            gh issue create --title "$title" --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. If it stopped at \"Bring PKForge in\", run tools/take-upstream.sh, settle the files it names if there are any, and push."

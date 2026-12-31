@@ -1,31 +1,36 @@
-# Installs the latest release on Windows and tries it.
+# Installs the setup on Windows and tries it: the one a release was just built with, or else the latest release's.
 name: windows
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [desktop]
-    types: [completed]
-  push:
-    branches: [desktop]
-    paths: ['tests/Windows/**', '.github/workflows/windows.yml']
+  workflow_call:
+    inputs:
+      built:
+        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   check:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Try the setup
+      - uses: actions/download-artifact@v4
+        if: inputs.built
+        with:
+          name: setup
+          path: ${{ runner.temp }}/release
+      - name: Get the latest setup
+        if: ${{ !inputs.built }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+        run: gh release download --pattern '*-setup.exe' --dir "$env:RUNNER_TEMP\release"
+      - name: Try the setup
+        shell: pwsh
         run: |
-          gh release download --pattern '*-setup.exe' --dir "$env:RUNNER_TEMP\release"
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
           tests/Windows/check.ps1 (Get-Item "$env:RUNNER_TEMP\release\*-setup.exe").FullName "$env:RUNNER_TEMP\pictures"
       - uses: actions/upload-artifact@v4
