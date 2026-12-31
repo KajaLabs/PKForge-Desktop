@@ -10,11 +10,12 @@ On Linux, unpack and run `./PKForge`. .NET is included.
 
 - **Windows** 10 or later. Not signed: click **More info** > **Run anyway**. No admin rights needed. Uninstalling keeps
   settings, the Bank and restore points.
-  - Black window: run `PKForge.exe --software`
+  - Black window: run `PKForge.exe --software`. The setup installs it in `%LOCALAPPDATA%\Programs\PKForge\app`.
   - Wine: use the Linux build, this one can crash
 - **macOS** 14 or later, experimental: not tested on a real Mac yet. Not notarized: run `xattr -dr com.apple.quarantine PKForge.app` before the first start.
 - **Linux** x64, glibc. Needs X11 or XWayland, fontconfig, and GTK 3 or a desktop portal for the file dialogs.
   `./install.sh` adds it to the applications menu, `./install.sh --remove` takes it out.
+  - Black window: run `./PKForge --software`
 
 Settings, the Bank and restore points are in `%LOCALAPPDATA%\PKForge`, `~/Library/Application Support/PKForge` or
 `~/.local/share/PKForge`. For a portable copy on Windows or Linux, make a folder named `PKForge-data` next to the
@@ -60,6 +61,8 @@ Controller layout has longer ones, like *Look and feel* for *Look*.
 | C | R3 | Play the Pokémon's cry |
 | F11, Alt+Enter | | Full screen |
 
+Letter keys go by position, so on AZERTY and QWERTZ use the keys in the same places.
+
 | Mouse | Action |
 | --- | --- |
 | Click | Choose |
@@ -79,7 +82,7 @@ Desktop has its own version numbers. Each release's title says which PKForge ver
 
 ## Differences from Android
 
-- The second screen is a separate window, off by default. Turn it on in Settings > Look.
+- The second screen is a separate window, off by default. Turn on *Second window* in Settings > Look.
 - No home-screen widgets
 - The Pokéwalker walks while PKForge is open, since there's no step counter
 
@@ -97,13 +100,13 @@ tools/package-desktop.sh dist        # win-x64 linux-x64 osx-arm64 osx-x64
 `src/PKForge.Desktop` compiles `src/PKForge.App` with `DESKTOP` defined and replaces what talks to Android.
 `external/Avalonia.Controls.Maui` is the Avalonia backend for .NET MAUI (MIT) with changes marked `PKForge Desktop`.
 
-GPLv3, same as [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor and contributors. Third-party licences
+GPLv3, same as [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor and contributors. Third-party licenses
 are in the `assets/licenses` folder of each download.
 
 ## Releases
 
 The `desktop` workflow checks for a new PKForge release daily, merges it, runs the tests, tries the setup on Windows and
-publishes. If anything fails it opens an issue.
+publishes. If anything fails it opens an issue. Pushing app changes to the `desktop` branch also publishes a release.
 
 For merge conflicts, or when GitHub refuses the merge because PKForge changed its workflows, run
 `tools/take-upstream.sh <tag>`, fix any listed files, commit and push. GitHub pauses the daily run after 60 days without
