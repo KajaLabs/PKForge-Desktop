@@ -97,14 +97,28 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
     private readonly HashSet<ChipLayer> _lacking = [];
     private bool _keeping, _lacks;
 
-    private void Keep(ChipLayer layer, SKCanvas c, SKImageInfo info, ChipPage page, SKRectI area, object key, Action<ChipArt> paint, SKPaint? ink = null) =>
-        layer.Draw(c, info, page, area, key, a =>
+    private void Keep(ChipLayer layer, SKCanvas c, SKImageInfo info, ChipPage page, SKRectI area, object key, Action<ChipArt> paint, SKPaint? ink = null)
+#if DESKTOP
+    {
+        layer.Draw(c, info, page, area, (key, _lamp.Hue(layer)), a =>
+        {
+            _lamp.Hear(a, layer);
+            (_keeping, _lacks) = (true, false);
+            paint(a);
+            _keeping = false;
+            if (_lacks) _lacking.Add(layer); else _lacking.Remove(layer);
+        }, ink);
+        _lamp.Lay(layer);
+    }
+#else
+        => layer.Draw(c, info, page, area, key, a =>
         {
             (_keeping, _lacks) = (true, false);
             paint(a);
             _keeping = false;
             if (_lacks) _lacking.Add(layer); else _lacking.Remove(layer);
         }, ink);
+#endif
 
     private void Arrived()
     {
@@ -139,8 +153,12 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
         if (_at is not { } at || Touched(device, scene) is not { Hit.Kind: not "panel" } found) return null;
         if (found.Where.IsEmpty) return new(null);
         var page = at.Page;
-        return Hover.Box(new(found.Where.Left * page.Unit, (found.Where.Top + page.Spare) * page.Unit, found.Where.Right * page.Unit, (found.Where.Bottom + page.Spare) * page.Unit));
+        using var place = Shape(at, scene, found.Where, found.Hit) is { } shape ? DialArt.Path(shape) : new SKPath();
+        if (place.IsEmpty) place.AddRoundRect(found.Where, 3, 3);
+        return _lamp.Spot(place, SKMatrix.CreateScaleTranslation(page.Unit, page.Unit, 0, page.Spare * page.Unit));
     }
+
+    private readonly Lamp _lamp = new();
 #endif
 
     /// <summary>The part of the page a slide of the finger is about: the open box and its bar, or the file. Null elsewhere.</summary>
@@ -193,7 +211,13 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
     public void Paint(SKCanvas c, SKImageInfo info, SaveScene s, float? cry, SKPoint? finger = null)
     {
         var began = Now;
+#if DESKTOP
+        _lamp.Begin();
+        PaintSave(c, info, s, cry, Hover.Lights ? null : finger);
+        _lamp.End();
+#else
         PaintSave(c, info, s, cry, finger);
+#endif
         Begun(began);
     }
 
@@ -247,7 +271,11 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
             c.Save();
             c.ClipRect(head);
             page.Enter(c);
+#if DESKTOP
+            Head(_lamp.Hear(new ChipArt(c, page)), new Roar(cry));
+#else
             Head(new ChipArt(c, page), new Roar(cry));
+#endif
             c.Restore();
         }
         var origin = s.Tab == 3 ? DialPictures.Hero(s.Shown?.Met?.VersionName, Redraw) : null;

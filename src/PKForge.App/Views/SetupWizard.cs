@@ -122,7 +122,7 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         {
             if (_ask is not { } ask) return null;
             for (var i = _hits.Count - 1; i >= 0; i--)
-                if (_hits[i].Shape.Contains(at.X, at.Y)) return new HoverSpot(new SKPath(_hits[i].Shape));
+                if (_hits[i].Shape.Contains(at.X, at.Y)) return Spot(_hits[i].Shape);
             // Nothing to choose: a click anywhere goes on.
             return ask.Count == 0 ? new HoverSpot(null) : null;
         });

@@ -84,7 +84,7 @@ internal sealed partial class MysteryGiftPage
             var shape = new SKPath();
             SKPoint[] corners = [new(area.Left, area.Top), new(area.Right, area.Top), new(area.Right, area.Bottom), new(area.Left, area.Bottom)];
             shape.AddPoly([.. corners.Select(Back)], true);
-            return new(shape);
+            using (shape) return Hover.Plate(_cloth, shape);
 
             SKPoint On(SKPoint device)
             {

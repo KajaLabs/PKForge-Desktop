@@ -131,10 +131,13 @@ internal sealed class TouchList(IDispatcher dispatcher) : ITouchGrip
         for (var row = first; row <= last; row++)
         {
             var key = rows.Key(row);
+#if DESKTOP
+            key = a.Board.Hue(key, Y(row), Y(row) + rows.At(row + 1) - rows.At(row));
+#endif
             if (!_strips.TryGetValue(row, out var strip) || !strip.Key.Equals(key) || strip.Pictures != _pictures || strip.Waits && strip.Stirred != a.Board.Stirred) Again(row, key);
             else if (MathF.Abs(strip.Top - Y(row)) is var off && off > (still ? 0.01f : 10)) late.Add((row, off));
         }
-        foreach (var (row, _) in late.OrderByDescending(x => x.Off).Take(still ? 3 : 2)) Again(row, rows.Key(row));
+        foreach (var (row, _) in late.OrderByDescending(x => x.Off).Take(still ? 3 : 2)) Again(row, _strips[row].Key);
         if (late.Count > (still ? 3 : 2)) a.Board.Again();
 
         c.Save();

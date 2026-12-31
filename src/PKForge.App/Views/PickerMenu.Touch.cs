@@ -202,7 +202,12 @@ public sealed partial class PickerMenu
 /// </summary>
 internal sealed class LeanList(IDispatcher dispatcher) : ITouchGrip
 {
-    private sealed record Strip(SKImage Image, object Key, float Top, float Left, int Stirred, bool Waits);
+    private sealed record Strip(SKImage Image, object Key, float Top, float Left, int Stirred, bool Waits)
+    {
+#if DESKTOP
+        public IReadOnlyList<SKPath> Plates { get; init; } = [];
+#endif
+    }
 
     private readonly Dictionary<int, Strip> _strips = [];
     private TouchScroller? _scroller;
@@ -253,8 +258,11 @@ internal sealed class LeanList(IDispatcher dispatcher) : ITouchGrip
         if (Room is not null) c.ClipRect(new(0, top, p.Width, foot));
         for (var i = first; i <= last; i++)
         {
-            var now = key(i);
+            object now = key(i);
             var y = top + 5 + i * tall - _offset;
+#if DESKTOP
+            now = a.Board.Hue(now, y, y + tall);
+#endif
             if (!_strips.TryGetValue(i, out var strip) || !strip.Key.Equals(now) || strip.Waits && strip.Stirred != a.Board.Stirred) strip = Again(i, now, y);
             if (strip is null) continue;
             // By whole screen pixels, or its letters would shiver.
@@ -263,6 +271,14 @@ internal sealed class LeanList(IDispatcher dispatcher) : ITouchGrip
             c.SetMatrix(a.Board.Base);
             c.DrawImage(strip.Image, strip.Left - MathF.Round((y - strip.Top) * lean * u), MathF.Floor((strip.Top - 4) * u) + dy);
             c.Restore();
+#if DESKTOP
+            foreach (var plate in strip.Plates)
+            {
+                var seen = new SKPath(plate);
+                seen.Transform(SKMatrix.CreateTranslation(-MathF.Round((y - strip.Top) * lean * u) / u, dy / u));
+                a.A.Plates?.Add(seen);
+            }
+#endif
             // Only what of it is in sight.
             var (y0, y1) = (MathF.Max(top, y - 1), MathF.Min(foot, y + tall - 2));
             if (y1 > y0) a.Hit([new(z(y0) + 4, y0), new(right + (y + tall - 2 - y0) / 3, y0), new(right + (y + tall - 2 - y1) / 3, y1), new(z(y1) + 4, y1)], act(i));
@@ -296,8 +312,13 @@ internal sealed class LeanList(IDispatcher dispatcher) : ITouchGrip
             surface.Canvas.Translate(-left, -up);
             p.Chip.Enter(surface.Canvas);
             a.Board.Waiting = false;
-            row(new TouchArt(a.Board, new ChipArt(surface.Canvas, p.Chip), p, [], null), i, z, right, y, y + tall - 3);
-            return _strips[i] = new(surface.Snapshot(), now, y, left, a.Board.Stirred, a.Board.Waiting);
+            var art = new TouchArt(a.Board, new ChipArt(surface.Canvas, p.Chip), p, [], null);
+            row(art, i, z, right, y, y + tall - 3);
+            return _strips[i] = new(surface.Snapshot(), now, y, left, a.Board.Stirred, a.Board.Waiting)
+#if DESKTOP
+            { Plates = art.A.Plates ?? [] }
+#endif
+            ;
         }
     }
 

@@ -20,11 +20,17 @@ namespace PKForge.App;
 
 /// <summary>What a canvas has under the mouse: its shape in the canvas's pixels, and what it is cut by.</summary>
 /// <param name="Shape">None: only the arrow changes, for what is as large as the page or moves about.</param>
-public readonly record struct HoverSpot(SKPath? Shape, SKRect? Within = null);
+public readonly record struct HoverSpot(SKPath? Shape, SKRect? Within = null)
+{
+    /// <summary>For a plate the canvas paints lit itself: 0 as it was, 1 with the mouse on it, 2 pressed. The canvas is painted again after it.</summary>
+    public Action<int>? Paint { get; init; }
+    /// <summary>Which plate that is.</summary>
+    public object? Key { get; init; }
+}
 
 /// <summary>
-/// What the mouse points at lights up and the arrow becomes a hand; it darkens while the button is down. The light is a
-/// layer of its own over the window, so it answers at once, whatever the page under it takes to paint.
+/// What the mouse points at lights up and the arrow becomes a hand. A plate is painted lit by its own page; what has no
+/// plate, or is a picture, gets a light from a layer over the window.
 /// </summary>
 internal static class Hover
 {
@@ -62,9 +68,22 @@ internal static class Hover
         {
             if (!hits[i].Area.Contains(at)) continue;
             var (wide, high) = (hits[i].Area.Width / cloth.Unit, hits[i].Area.Height / cloth.Unit);
-            return wide * high > cloth.W * cloth.H * 0.14f ? null : Box(hits[i].Area, 3 * cloth.Unit);
+            if (wide * high > cloth.W * cloth.H * 0.14f) return null;
+            using var place = new SKPath();
+            place.AddRect(hits[i].Area);
+            return Plate(cloth, place);
         }
         return null;
+    }
+
+    /// <summary>The plate of a cloth that a place stands for.</summary>
+    public static HoverSpot Plate(GiftCloth cloth, SKPath place)
+    {
+        var shape = Outlines.Fit(place, cloth.Drawn, out var whole);
+        var where = shape.Bounds;
+        if (!whole || Outlines.Same(where, cloth.Unclaimed)) return new(shape);
+        shape.Dispose();
+        return new(null) { Key = where, Paint = how => cloth.Point(where, how) };
     }
 
     /// <summary>One of MAUI's own views that is a button.</summary>
@@ -124,11 +143,37 @@ internal static class Hover
         if (_window is not { } window) return;
         var found = _at is { } at && !(_down && _dragged) ? Find(window, at) : null;
         window.Cursor = found is null ? Cursor.Default : Hand;
+        var how = found is null || _spot?.Spot.Paint is null ? 0 : _down ? 2 : 1;
+        var now = how > 0 ? _spot : null;
+        if (_painted is { } was && (now is not { } same || !ReferenceEquals(was.Canvas, same.Canvas) || !Equals(was.Spot.Key, same.Spot.Key)))
+        {
+            was.Spot.Paint!(0);
+            Again(was.Canvas);
+            _painted = null;
+        }
+        if (now is { } next && (_painted is null || how != _how))
+        {
+            next.Spot.Paint!(how);
+            Again(next.Canvas);
+            _painted = next;
+        }
+        _how = how;
         Light.Show(found is { Bounds.Width: > 0 } ? found : null, _down);
+    }
+
+    // The spot found last, and the one that is painted lit.
+    private static (View Canvas, HoverSpot Spot)? _spot, _painted;
+    private static int _how;
+
+    private static void Again(View canvas)
+    {
+        if (canvas is SKCanvasView flat) flat.InvalidateSurface();
+        else if (canvas is SKGLView deep) deep.InvalidateSurface();
     }
 
     private static Geometry? Find(Window window, APoint at)
     {
+        _spot = null;
         for (var hit = window.InputHitTest(at) as Visual; hit is not null; hit = hit.GetVisualParent())
         {
             if (hit is not Control control) continue;
@@ -144,6 +189,7 @@ internal static class Hover
                 var scale = pixels / control.Bounds.Width;
                 SKPoint point = new((float)(inside.X * scale), (float)(inside.Y * scale));
                 if (spots.Select(spot => spot(point)).FirstOrDefault(s => s is not null) is not { } it) return null;
+                _spot = (canvas, it);
                 if (it.Shape is null) return new RectangleGeometry();
                 using var shape = it.Shape;
                 Geometry form = Geometry.Parse(shape.ToSvgPathData());
@@ -222,8 +268,10 @@ internal sealed class HoverLight : Control
             const double rim = 0.9;
             var ink = tone.Light ? Colors.Black : Colors.White;
             var edge = tone.Light ? tone.Rim : SKColors.White;
+            // Its line stays inside.
+            using var within = context.PushGeometryClip(l.Shape);
             context.DrawGeometry(new SolidColorBrush(ink, fill * l.Strength),
-                new Pen(new SolidColorBrush(Avalonia.Media.Color.FromRgb(edge.Red, edge.Green, edge.Blue), rim * l.Strength), 1.5 * DesktopWindow.Scale), l.Shape);
+                new Pen(new SolidColorBrush(Avalonia.Media.Color.FromRgb(edge.Red, edge.Green, edge.Blue), rim * l.Strength), 3 * DesktopWindow.Scale), l.Shape);
         }
     }
 }

@@ -290,14 +290,25 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
         var (outer, around) = (_taps, _painting);
         a.Canvas.Save();
         a.Canvas.SetMatrix(_base);
-        kept.Layer.Draw(a.Canvas, _info, a.Page, where, (key, kept.Pictures, Volatile.Read(ref _pictures)), art =>
+#if DESKTOP
+        var hue = _lamp.Hue(kept);
+#else
+        object? hue = null;
+#endif
+        kept.Layer.Draw(a.Canvas, _info, a.Page, where, (key, kept.Pictures, Volatile.Read(ref _pictures), hue), art =>
         {
             foreach (var (shape, _) in kept.Taps) shape.Dispose();
             _taps = kept.Taps = [];
             (_painting, kept.Pictured) = (kept, false);
+#if DESKTOP
+            _lamp.Hear(art, kept);
+#endif
             try { paint(art); }
             finally { (_taps, _painting) = (outer, around); }
         }, ink);
+#if DESKTOP
+        _lamp.Lay(kept, a);
+#endif
         a.Canvas.Restore();
         // What stands in another part is painted again by it.
         if (kept.Pictured && around is not null) around.Pictured = true;
@@ -337,6 +348,10 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
         c.Save();
         page.Enter(c);
         var a = new ChipArt(c, page);
+#if DESKTOP
+        _lamp.Begin();
+        _lamp.Hear(a);
+#endif
         Keep(a, "ground", 0, art => SaveDial.Ground(art, page));
         Paint(a);
         var (battery, low) = BankChip.BatteryNow();
@@ -347,6 +362,9 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
             SaveDial.KeyBar(art, new Dial(page), keys, who, more, true, battery, low, _keyHits, bad);
         }, new SKRect(0, 330 + page.Spare, page.Width + 1, 361 + page.Spare));
         Light(a, _above, _topTaps, _keyHits);
+#if DESKTOP
+        _lamp.End();
+#endif
         c.Restore();
         Moves();
     }
@@ -570,6 +588,8 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
     }
 
 #if DESKTOP
+    private readonly Lamp _lamp = new();
+
     private HoverSpot? Pointed(SKPoint at)
     {
         if (_closed || Busy || _page is not { } page) return null;
@@ -585,6 +605,7 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
         else if (Under(_topTaps, art) is { } tap && tap.Shape.Bounds is var b)
         {
             if (b.Width * b.Height >= page.Width * 90) return null;
+            if (!ByTouch) return _lamp.Spot(tap.Shape, SKMatrix.CreateScaleTranslation(page.Unit, page.Unit, 0, page.Spare * page.Unit));
             shape = new SKPath(tap.Shape);
         }
         else return null;

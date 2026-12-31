@@ -151,6 +151,23 @@ internal sealed class ChipArt(SKCanvas canvas, ChipPage page)
     public ChipPage Page { get; } = page;
     public ChipTone T { get; } = ChipTone.Current;
     public List<ChipHit> Hits { get; } = [];
+#if DESKTOP
+    /// <summary>The plates painted so far, in the page's units; null when nobody asks for them.</summary>
+    public List<SKPath>? Plates { get; set; }
+    private readonly SKMatrix _toPage = canvas.TotalMatrix.Invert();
+
+    /// <summary>Of those plates, the one the mouse is on: where it is, and how it is lit.</summary>
+    public Func<SKRect, int>? Hot { get; set; }
+
+    public int Drew(SKPath plate)
+    {
+        if (Plates is null) return 0;
+        var seen = new SKPath(plate);
+        seen.Transform(_toPage.PreConcat(Canvas.TotalMatrix));
+        Plates.Add(seen);
+        return Hot?.Invoke(seen.Bounds) ?? 0;
+    }
+#endif
 
     private static readonly SKPaint Fill = new() { IsAntialias = false };
     private static readonly SKPaint Smooth = new() { IsAntialias = true, Style = SKPaintStyle.StrokeAndFill, StrokeWidth = 1, StrokeJoin = SKStrokeJoin.Miter };

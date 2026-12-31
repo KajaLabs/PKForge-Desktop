@@ -356,11 +356,17 @@ internal sealed partial class SetupWizard
 
         foreach (var (shape, _) in _hits) shape.Dispose();
         _hits.Clear();
+#if DESKTOP
+        _names.Clear();
+#endif
         var at = Places.Of(info, ForFingers);
         c.Save();
         at.Page.Enter(c);
         var a = new ChipArt(c, at.Page);
 #if DESKTOP
+        _lamp.Begin();
+        _lamp.Hear(a);
+        _toPixels = SKMatrix.CreateScaleTranslation(at.Page.Unit, at.Page.Unit, 0, (at.Fingers ? 0 : at.Page.Spare) * at.Page.Unit);
         if (_logo > 0) Logo(a, at);
 #endif
         if (_shots > 0) Shots(a, at);
@@ -370,6 +376,9 @@ internal sealed partial class SetupWizard
         if (_split > 0) { Parts(a, at, info); if (!at.Fingers) Keys(a, at); }
         else if (_box > 0) { Box(a, at); if (!at.Fingers) Keys(a, at); }
         c.Restore();
+#if DESKTOP
+        _lamp.End();
+#endif
 
         var speaking = _split <= 0 && !Told;
         pacer.Continue(_tweens.Count > 0 || speaking || Popping || _split <= 0 && _ask is { Count: 0 } && MotionSetting.Decorative);
@@ -390,6 +399,18 @@ internal sealed partial class SetupWizard
     }
 
 #if DESKTOP
+    private readonly Lamp _lamp = new();
+    private SKMatrix _toPixels;
+    private readonly Dictionary<SKPath, SKPath> _names = [];
+
+    private HoverSpot Spot(SKPath place)
+    {
+        if (_names.TryGetValue(place, out var name)) return _lamp.Spot(name, _toPixels);
+        using var home = new SKPath(place);
+        home.Transform(_toPixels.Invert());
+        return _lamp.Spot(home, _toPixels);
+    }
+
     private float _logo;
 
     /// <summary>The desktop version's logo, over the welcome: in whole steps, and fading in and out.</summary>
@@ -434,6 +455,10 @@ internal sealed partial class SetupWizard
             a.Text(i == 0 ? PlayStyleScreen.ButtonsLine : PlayStyleScreen.TouchLine, middle - 2, y + tall + 39, on ? t.Ink : t.ColdInk, 12, SKTextAlign.Center);
             var index = i;
             Hit(at, [new(x - 8, y - 8), new(x + wide + 8, y - 8), new(x + wide + 8, y + tall + 54), new(x - 8, y + tall + 54)], ask => Touched(ask, index));
+#if DESKTOP
+            // Its picture and its name: the name's plate lights for both.
+            _names[_hits[^1].Shape] = DialArt.Path(Lean(middle - half, middle + half, y + tall, y + tall + 50));
+#endif
         }
     }
 

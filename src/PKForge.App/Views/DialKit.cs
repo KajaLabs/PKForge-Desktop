@@ -65,6 +65,16 @@ internal readonly record struct DialPlate(SKColor? Top, SKColor? Bottom, SKColor
     /// <summary>What only stands there.</summary>
     public static DialPlate Rest => new(T.Panel, T.Panel, T.Line, 1);
     public static DialPlate Flat(SKColor color) => new(color, color, null, 0);
+#if DESKTOP
+    /// <summary>The same plate with the mouse on it (1), or pressed (2).</summary>
+    public DialPlate Lit(int how)
+    {
+        var (ink, much) = (T.Light ? SKColors.Black : SKColors.White, (how > 1 ? 0.3f : 0.15f) * (T.Light ? 0.6f : 1));
+        SKColor More(SKColor c, float by) => new((byte)(c.Red + (ink.Red - c.Red) * by), (byte)(c.Green + (ink.Green - c.Green) * by), (byte)(c.Blue + (ink.Blue - c.Blue) * by), (byte)Math.Min(255, c.Alpha + 40));
+        var top = Top is { } fill ? More(fill, much) : ink.WithAlpha((byte)(255 * much));
+        return new(top, Bottom is { } foot ? More(foot, much) : top, More(Line ?? T.Edge, 0.7f), MathF.Max(Width, 1.5f));
+    }
+#endif
 }
 
 /// <summary>
@@ -244,6 +254,9 @@ internal static class DialArt
 
     public static void Plate(this ChipArt a, SKPath path, DialPlate look, bool shadow = false, float alpha = 1)
     {
+#if DESKTOP
+        if (a.Drew(path) is > 0 and var lit) look = look.Lit(lit);
+#endif
         if (shadow)
         {
             using var under = new SKPath(path);

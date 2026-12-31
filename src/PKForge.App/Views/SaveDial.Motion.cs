@@ -97,7 +97,7 @@ internal sealed partial class SaveDial
     private void HubOver(SKCanvas c, SKImageInfo info, ChipPage page, int face)
     {
         var u = page.Unit;
-        _hub.Draw(c, info, page, new SKRectI(0, (int)((Dial.CY - 70 + page.Spare) * u), (int)(30 * u), (int)((Dial.CY + 70 + page.Spare) * u)), face, a =>
+        Keep(_hub, c, info, page, new SKRectI(0, (int)((Dial.CY - 70 + page.Spare) * u), (int)(30 * u), (int)((Dial.CY + 70 + page.Spare) * u)), face, a =>
         {
             _hubHits.Clear();
             Hub(a, face, _hubHits);

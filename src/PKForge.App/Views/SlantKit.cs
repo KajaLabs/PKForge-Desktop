@@ -325,6 +325,9 @@ internal sealed class SlantList(IDispatcher dispatcher) : ITouchGrip
         for (var row = first; row <= last; row++)
         {
             var key = rows.Key(row);
+#if DESKTOP
+            key = a.Board.Hue(key, rows.Place(row, _offset), rows.Place(row, _offset) + rows.Pitch);
+#endif
             if (!_strips.TryGetValue(row, out var strip) || !strip.Key.Equals(key) || strip.Waits && strip.Stirred != a.Board.Stirred) Again(row, key);
         }
         c.Save();
@@ -357,8 +360,18 @@ internal sealed class SlantList(IDispatcher dispatcher) : ITouchGrip
             var hits = new List<TouchHit>();
             a.Board.Waiting = false;
             a.Board.PaintsRow = true;
+#if DESKTOP
+            var moved = rows.Place(row, _offset) - rows.Top;
+            a.Board.RowOff = new(MathF.Round(-moved * page.K * u) / u, MathF.Round(moved * u) / u);
+#endif
             try { rows.Row(new TouchArt(a.Board, new ChipArt(surface.Canvas, p.Chip), p, hits, null), row, y); }
-            finally { a.Board.PaintsRow = false; }
+            finally
+            {
+                a.Board.PaintsRow = false;
+#if DESKTOP
+                a.Board.RowOff = default;
+#endif
+            }
             _strips[row] = new Strip { Image = surface.Snapshot(), Area = area, Key = key, Hits = hits, Waits = a.Board.Waiting, Stirred = a.Board.Stirred };
         }
     }

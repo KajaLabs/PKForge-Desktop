@@ -47,10 +47,36 @@ internal sealed partial class GiftCloth
 
     /// <param name="over">Laid over something already drawn, which shows wherever nothing is painted.</param>
     /// <param name="given">How much of the design's own width is already what a wide screen adds.</param>
+#if DESKTOP
+    private List<SKPath> _drawing = [];
+    /// <summary>The plates of the last picture, in the canvas's pixels.</summary>
+    public IReadOnlyList<SKPath> Drawn { get; private set; } = [];
+
+    // The plate the mouse is on, painted lit; one that nothing paints so is lit from above instead.
+    private sealed record Hot(SKRect Where, int How);
+    private volatile Hot? _hot;
+    private Hot? _begun;
+    private bool _claimed;
+    /// <summary>What could not be painted lit.</summary>
+    public SKRect Unclaimed { get; private set; }
+    private static SKColor Light => DialTone.Current.Light ? SKColors.Black : SKColors.White;
+
+    public void Point(SKRect where, int how)
+    {
+        if (how > 0) _hot = new(where, how);
+        else if (_hot is { } hot && Outlines.Same(hot.Where, where)) _hot = null;
+    }
+
+    private int Lit(SKRect plate) => _hot is { } hot && Outlines.Same(plate, hot.Where) ? hot.How : 0;
+#endif
+
     public void Begin(SKCanvas screen, float width, float height, float design = 640, bool over = false, float given = 0)
     {
         Hits.Clear();
         _over.Clear();
+#if DESKTOP
+        (_begun, _claimed) = (_hot, false);
+#endif
         _sheet = (width, height, design, given);
         (_veil, Moved) = (1, SKPoint.Empty);
         Pixel = PixelArt.On;
@@ -85,6 +111,10 @@ internal sealed partial class GiftCloth
 
     public void End()
     {
+#if DESKTOP
+        (Drawn, _drawing) = (_drawing, []);
+        if (_begun is { } begun && ReferenceEquals(begun, _hot) && !_claimed) Unclaimed = begun.Where;
+#endif
         if (Pixel)
         {
             _left = _painted;
@@ -156,6 +186,25 @@ internal sealed partial class GiftCloth
     {
         _path.Rewind();
         _path.AddPoly(points.ToArray());
+#if DESKTOP
+        if (_path.Bounds is { Width: > 14, Height: > 12 })
+        {
+            var plate = new SKPath(_path);
+            plate.Transform(SKMatrix.CreateScale(Unit, Unit).PreConcat(Plane()));
+            _drawing.Add(plate);
+            if (Lit(plate.Bounds) is > 0 and var how)
+            {
+                _claimed = true;
+                _c.DrawPath(_path, Ink(GiftInk.Mix(c, Light, how > 1 ? 0.3f : 0.15f)));
+                using var rim = new SKPaint { Color = Light.WithAlpha(210), IsStroke = true, StrokeWidth = 3, IsAntialias = !Pixel };
+                _c.Save();
+                _c.ClipPath(_path, SKClipOperation.Intersect, !Pixel);
+                _c.DrawPath(_path, rim);
+                _c.Restore();
+                return;
+            }
+        }
+#endif
         _c.DrawPath(_path, Ink(c));
     }
 
@@ -183,6 +232,13 @@ internal sealed partial class GiftCloth
         ink.Shader = shader;
         _c.DrawPath(path, ink);
         ink.Shader = null;
+#if DESKTOP
+        if (_hot is not { } hot) return;
+        var where = SKMatrix.CreateScale(Unit, Unit).PreConcat(Plane()).MapRect(path.Bounds);
+        var (edge, wide) = (4 * Unit, hot.Where);
+        if (!wide.Contains(where) || where.Left - wide.Left > edge || where.Top - wide.Top > edge || wide.Right - where.Right > edge || wide.Bottom - where.Bottom > edge) return;
+        _c.DrawPath(path, Ink(Light.WithAlpha((byte)(hot.How > 1 ? 76 : 38))));
+#endif
     }
 
     public void Path(SKPath path, SKColor c) => _c.DrawPath(path, Ink(c));

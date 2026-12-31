@@ -46,8 +46,20 @@ internal sealed class TouchStrips<TName> where TName : notnull
     public void Lay(TouchArt a, TName name, object key, SKRect home, SKPoint by, SKRect within, Action<TouchArt> paint)
     {
         var (c, u) = (a.A.Canvas, a.P.Unit);
+#if DESKTOP
+        key = a.Board.Hue(key, home.Top + by.Y, home.Bottom + by.Y);
+#endif
         if (!_strips.TryGetValue(name, out var strip) || !strip.Key.Equals(key) || strip.Waits && strip.Stirred != a.Board.Stirred)
         {
+#if DESKTOP
+            var show = paint;
+            paint = art =>
+            {
+                a.Board.RowOff = new(MathF.Round(by.X * u) / u, MathF.Round(by.Y * u) / u);
+                try { show(art); }
+                finally { a.Board.RowOff = default; }
+            };
+#endif
             if (Made(a, key, home, paint) is not { } made) return;
             if (strip is not null) Gone(strip);
             _strips[name] = strip = made;

@@ -16,7 +16,12 @@ internal sealed class LeanGrid(IDispatcher dispatcher) : ITouchGrip
     /// <param name="Tall">From one row to the next.</param>
     public sealed record Shape(Func<float, float> Left, float Wide, float Top, float Bottom, int Count, int Columns, float Tall);
 
-    private sealed record Strip(SKImage Image, object Key, float Top, float Left, int Stirred, bool Waits);
+    private sealed record Strip(SKImage Image, object Key, float Top, float Left, int Stirred, bool Waits)
+    {
+#if DESKTOP
+        public IReadOnlyList<SKPath> Plates { get; init; } = [];
+#endif
+    }
 
     public const float Thumb = 28;
 
@@ -79,6 +84,9 @@ internal sealed class LeanGrid(IDispatcher dispatcher) : ITouchGrip
             var n = Math.Min(shape.Columns, shape.Count - from);
             object now = shape.Columns == 1 ? key(from) : string.Join('|', Enumerable.Range(from, n).Select(key));
             var y = top + row * tall - _offset;
+#if DESKTOP
+            now = a.Board.Hue(now, y, y + tall);
+#endif
             if (!_strips.TryGetValue(row, out var strip) || !strip.Key.Equals(now) || strip.Waits && strip.Stirred != a.Board.Stirred) strip = Again(row, from, n, now, y);
             if (strip is null) continue;
             // By whole screen pixels, or its letters would shiver.
@@ -87,6 +95,14 @@ internal sealed class LeanGrid(IDispatcher dispatcher) : ITouchGrip
             c.SetMatrix(a.Board.Base);
             c.DrawImage(strip.Image, strip.Left - MathF.Round((y - strip.Top) * lean * u), MathF.Floor((strip.Top - 4) * u) + dy);
             c.Restore();
+#if DESKTOP
+            foreach (var plate in strip.Plates)
+            {
+                var seen = new SKPath(plate);
+                seen.Transform(SKMatrix.CreateTranslation(-MathF.Round((y - strip.Top) * lean * u) / u, dy / u));
+                a.A.Plates?.Add(seen);
+            }
+#endif
             // Only what of it is in sight.
             var (y0, y1) = (MathF.Max(top, y), MathF.Min(foot, y + tall));
             if (y1 - y0 < 6) continue;
@@ -124,7 +140,11 @@ internal sealed class LeanGrid(IDispatcher dispatcher) : ITouchGrip
             a.Board.Waiting = false;
             var art = new TouchArt(a.Board, new ChipArt(surface.Canvas, p.Chip), p, [], null);
             for (var i = 0; i < n; i++) cell(art, from + i, z(y) + i * wide, z(y) + (i + 1) * wide, y, y + tall);
-            return _strips[row] = new(surface.Snapshot(), now, y, left, a.Board.Stirred, a.Board.Waiting);
+            return _strips[row] = new(surface.Snapshot(), now, y, left, a.Board.Stirred, a.Board.Waiting)
+#if DESKTOP
+            { Plates = art.A.Plates ?? [] }
+#endif
+            ;
         }
     }
 

@@ -141,6 +141,22 @@ internal sealed class TouchHit(SKPath shape, Action? act, object? tag)
     /// <summary>A finger that rests on it picks it up: what it holds from then on.</summary>
     public Func<SKPoint, ITouchGrip?>? Hold { get; init; }
     public SKRect? Within { get; init; }
+#if DESKTOP
+    /// <summary>The plates painted along with it, and how far it was moved since.</summary>
+    public IReadOnlyList<SKPath>? Drawn { get; init; }
+    private SKPoint _off;
+
+    /// <summary>What is seen of it.</summary>
+    /// <param name="others">What the rest of the page painted, for a plate that was painted apart.</param>
+    public SKPath Seen(IEnumerable<SKPath> others, out bool whole)
+    {
+        using var home = new SKPath(Shape);
+        home.Transform(SKMatrix.CreateTranslation(-_off.X, -_off.Y));
+        var seen = Outlines.Fit(home, _off == default ? (Drawn ?? []).Concat(others) : Drawn ?? [], out whole);
+        seen.Transform(SKMatrix.CreateTranslation(_off.X, _off.Y));
+        return seen;
+    }
+#endif
 
     public bool Holds(SKPoint at) => Within?.Contains(at) != false && Shape.Contains(at.X, at.Y);
 
@@ -148,7 +164,11 @@ internal sealed class TouchHit(SKPath shape, Action? act, object? tag)
     {
         var path = new SKPath(Shape);
         if (x != 0 || y != 0) path.Transform(SKMatrix.CreateTranslation(x, y));
+#if DESKTOP
+        return new(path, Act, Tag) { Hold = Hold, Within = within ?? Within, Drawn = Drawn, _off = new(_off.X + x, _off.Y + y) };
+#else
         return new(path, Act, Tag) { Hold = Hold, Within = within ?? Within };
+#endif
     }
 }
 
@@ -166,7 +186,51 @@ internal sealed class TouchBoard
         public List<TouchHit> Hits = [];
         public bool Pictured;
         public int Pictures;
+#if DESKTOP
+        public IReadOnlyList<SKPath>? Drawn;
+#endif
     }
+#if DESKTOP
+    // The plates of the page as it was painted last, its kept parts' too.
+    private List<SKPath> _drawn = [];
+    // The plate the mouse is on is painted lit; one that nothing paints so is lit from above instead.
+    private (SKRect Where, int How) _hot;
+    private bool _claimed;
+    private SKRect _unclaimed;
+    // How far a row's picture is painted from where it is laid down.
+    internal SKPoint RowOff { get; set; }
+
+    internal int Lit(SKRect plate)
+    {
+        if (_hot.How == 0) return 0;
+        plate.Offset(RowOff);
+        if (!Outlines.Same(plate, _hot.Where)) return 0;
+        _claimed = true;
+        return _hot.How;
+    }
+
+    private void Light(SKRect where, int how)
+    {
+        if (how == 0 && !Outlines.Same(where, _hot.Where)) return;
+        _hot = (where, how);
+    }
+
+    /// <summary>A part's key, another one while the mouse is on something of it.</summary>
+    /// <param name="top">Where it stands now, from its top to its foot.</param>
+    internal object Hue(object key, float top, float foot)
+    {
+        if (_hot.How == 0 || _hot.Where.MidY < top || _hot.Where.MidY >= foot) return key;
+        _claimed = true;
+        return (key, _hot.How, MathF.Round(_hot.Where.Top - top), MathF.Round(_hot.Where.Left - (Page?.E(_hot.Where.MidY) ?? 0)), MathF.Round(_hot.Where.Width));
+    }
+
+    private object? HueOf(IReadOnlyList<SKPath>? plates)
+    {
+        if (_hot.How == 0 || plates?.Any(p => Outlines.Same(p.Bounds, _hot.Where)) != true) return null;
+        _claimed = true;
+        return _hot;
+    }
+#endif
 
     private readonly SKCanvasView? _canvas;
     private readonly Action _redraw;
@@ -231,6 +295,10 @@ internal sealed class TouchBoard
         using (Dial.Bend(page.Cy, page.Radius))
         {
             var a = new TouchArt(this, new ChipArt(c, page.Chip), page, _hits, _grips);
+#if DESKTOP
+            _drawn = a.A.Plates!;
+            _claimed = false;
+#endif
             paint(a);
             // What a finger presses lights at once, whatever it does takes to come.
 #if DESKTOP
@@ -248,6 +316,7 @@ internal sealed class TouchBoard
         c.Restore();
         if (_again) _redraw();
 #if DESKTOP
+        if (_hot.How > 0 && !_claimed) _unclaimed = _hot.Where;
         Hover.Painted();
 #endif
     }
@@ -285,14 +354,25 @@ internal sealed class TouchBoard
         c.Save();
         c.SetMatrix(_base);
         if (spin is { } by) c.RotateDegrees(by.Degrees, by.About.X * u, by.About.Y * u);
-        kept.Layer.Draw(c, _info, page.Chip, where, (key, kept.Pictures), art =>
+#if DESKTOP
+        var hue = HueOf(kept.Drawn);
+#else
+        object? hue = null;
+#endif
+        kept.Layer.Draw(c, _info, page.Chip, where, (key, kept.Pictures, hue), art =>
         {
             foreach (var hit in kept.Hits) hit.Shape.Dispose();
             kept.Hits = [];
             (_painting, kept.Pictured) = (kept, false);
             try { paint(new TouchArt(this, art, page, kept.Hits, null)); }
             finally { _painting = around; }
+#if DESKTOP
+            kept.Drawn = art.Plates;
+#endif
         }, ink);
+#if DESKTOP
+        if (kept.Drawn is { } plates && spin is not { Degrees: not 0 }) outer.A.Plates?.AddRange(plates);
+#endif
         c.Restore();
         if (kept.Pictured && around is not null) around.Pictured = true;
         foreach (var hit in kept.Hits) outer.Add(hit.Moved(0, 0, null));
@@ -360,7 +440,19 @@ internal sealed class TouchBoard
         if (Under(page.Chip.ToArt(at)) is not { Act: not null } hit || hit.Shape.Bounds is var b && b.Width * b.Height >= page.Width * 90) return null;
         // From the page's units to the canvas's pixels.
         var zero = page.Chip.ToArt(default);
-        var shape = new SKPath(hit.Shape);
+        List<SKPath> drawn = [.. _drawn];
+        var shape = hit.Seen(drawn, out var whole);
+        if (whole && !Outlines.Same(shape.Bounds, _unclaimed))
+        {
+            var where = shape.Bounds;
+            shape.Dispose();
+            return new(null) { Key = where, Paint = how => Light(where, how) };
+        }
+        // What stands over a part of it stays as it is.
+        for (var i = _hits.IndexOf(hit) + 1; i < _hits.Count; i++)
+        {
+            if (!SKRect.Intersect(_hits[i].Shape.Bounds, shape.Bounds).IsEmpty) shape = Outlines.Under(shape, _hits[i].Seen(drawn, out _));
+        }
         shape.Transform(SKMatrix.CreateScaleTranslation(page.Unit, page.Unit, -zero.X * page.Unit, -zero.Y * page.Unit));
         return new(shape, hit.Within is { } w ? new((w.Left - zero.X) * page.Unit, (w.Top - zero.Y) * page.Unit, (w.Right - zero.X) * page.Unit, (w.Bottom - zero.Y) * page.Unit) : null);
     }
@@ -470,6 +562,15 @@ internal sealed partial class TouchArt(TouchBoard board, ChipArt art, TouchPage 
     public TouchBoard Board => board;
     public ChipArt A => art;
     public TouchPage P => page;
+#if DESKTOP
+    private readonly List<SKPath> _drawn = Heard(art, board);
+
+    private static List<SKPath> Heard(ChipArt art, TouchBoard board)
+    {
+        art.Hot = board.Lit;
+        return art.Plates ??= [];
+    }
+#endif
     private static DialTone T => DialTone.Current;
 
     /// <summary>How several are chosen at once, on every page that has boxes.</summary>
@@ -494,13 +595,21 @@ internal sealed partial class TouchArt(TouchBoard board, ChipArt art, TouchPage 
     /// <summary>A touch inside a shape does something; what is painted last is touched first.</summary>
     /// <param name="hold">A finger that rests there picks something up: what it holds from then on.</param>
     public void Hit(ReadOnlySpan<DialPoint> shape, Action? act, object? tag = null, Func<SKPoint, ITouchGrip?>? hold = null) =>
+#if DESKTOP
+        hits.Add(new(DialArt.Path(shape), act, tag) { Hold = hold, Drawn = _drawn });
+#else
         hits.Add(new(DialArt.Path(shape), act, tag) { Hold = hold });
+#endif
 
     public void Hit(SKRect where, Action? act, object? tag = null, Func<SKPoint, ITouchGrip?>? hold = null)
     {
         var path = new SKPath();
         path.AddRect(where);
+#if DESKTOP
+        hits.Add(new(path, act, tag) { Hold = hold, Drawn = _drawn });
+#else
         hits.Add(new(path, act, tag) { Hold = hold });
+#endif
     }
 
     /// <summary>A place where a finger that moves holds something. Only on the page itself, not in a <see cref="Layer"/>.</summary>
