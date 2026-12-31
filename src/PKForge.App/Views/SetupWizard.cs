@@ -1,5 +1,7 @@
+#if ANDROID
 using Android.Views;
 using Android.Widget;
+#endif
 using Microsoft.Maui.Platform;
 using PKForge.App.Services;
 using PKForge.App.ViewModels;
@@ -8,7 +10,11 @@ using PKForge.Domain;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
 using SkiaSharp.Views.Maui.Controls;
+#if DESKTOP
+using View = Avalonia.Controls.Control;
+#else
 using View = Android.Views.View;
+#endif
 
 namespace PKForge.App.Views;
 
@@ -99,6 +105,33 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
     private FramePacer? _pacer;
     private FingerTracker? _finger;
 
+#if DESKTOP
+    private void Attach()
+    {
+        // Home can appear before its window is made.
+        if (DesktopWindow.Root is not { } window) { DesktopWindow.WhenMade(Attach); return; }
+        if (_view is not null && window.Children.Contains(_view)) return;
+        Detach();
+        var services = IPlatformApplication.Current?.Services ?? throw new InvalidOperationException("The app is not up yet.");
+        _canvas = new SKCanvasView { EnableTouchEvents = true };
+        _canvas.PaintSurface += PaintGuard.Wrap("SetupWizard.Paint", OnPaint);
+        _canvas.Touch += TouchGuard.Wrap("SetupWizard.OnTouch", OnTouch);
+        _pacer = new FramePacer(new FrameInvalidator(_canvas));
+        _finger = new FingerTracker(_pacer.Kick);
+        _view = (View)ElementExtensions.ToPlatform(_canvas, new MauiContext(services));
+        window.Children.Add(_view);
+        _pacer.Kick();
+    }
+
+    private void Detach()
+    {
+        if (_view is not null) DesktopWindow.Root?.Children.Remove(_view);
+        _canvas?.Handler?.DisconnectHandler();
+        (_canvas, _view) = (null, null);
+    }
+
+    private void Hide(bool hidden) { if (_view is { } view) view.IsVisible = !hidden; }
+#else
     private void Attach()
     {
         var activity = Platform.CurrentActivity ?? throw new InvalidOperationException("No activity to show the setup in.");
@@ -124,15 +157,18 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         (_canvas, _view) = (null, null);
     }
 
+    private void Hide(bool hidden) { if (_view is { } view) view.Visibility = hidden ? ViewStates.Gone : ViewStates.Visible; }
+#endif
+
     /// <summary>One of the page's own windows, over the page itself.</summary>
     private async Task AsideAsync(Func<Task> window)
     {
-        if (_view is { } view) view.Visibility = ViewStates.Gone;
+        Hide(true);
         _router?.Remove(this);
         try { await window(); }
         finally
         {
-            if (_view is { } back) back.Visibility = ViewStates.Visible;
+            Hide(false);
             _router?.Push(this);
             Redraw();
         }
@@ -408,7 +444,12 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         }
     }
 
-    private const string NoFiles = "I can't open your files. Turn the Files app on in Android's settings.";
+    private const string NoFiles = 
+#if DESKTOP
+        "I can't open your files: this system has no file dialog.";
+#else
+        "I can't open your files. Turn the Files app on in Android's settings.";
+#endif
 
     private void Linked(EmulatorEntry entry, int games)
     {

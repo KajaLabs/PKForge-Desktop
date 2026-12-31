@@ -124,6 +124,10 @@ public static class SaveDescriptions
         EmulatorKind.MyOldBoy => "My OldBoy!",
         EmulatorKind.LinkedFile => "Linked file",
         EmulatorKind.PeanutsNative => "Peanuts Native",
+        EmulatorKind.Mgba => "mGBA",
+        EmulatorKind.Yuzu => "yuzu",
+        EmulatorKind.VbaM => "VBA-M",
+        EmulatorKind.SaveFolder => "Save folder",
         _ => kind.ToString(),
     };
 }
@@ -311,6 +315,9 @@ public partial class SavePickerViewModel : ObservableObject
     [RelayCommand]
     private Task AddPokeDaisyAsync() => AddRootAndScanAsync(EmulatorKind.PokeDaisy);
 
+    /// <summary>Asks for the folder of an emulator and reads its games.</summary>
+    public Task LinkAsync(EmulatorKind kind) => AddRootAndScanAsync(kind);
+
     [RelayCommand]
     public async Task RescanAsync()
     {
@@ -324,7 +331,7 @@ public partial class SavePickerViewModel : ObservableObject
             Saves.Clear();
             Groups.Clear();
             _detected.Clear();
-            Status = TouchMode.On ? "Nothing linked yet." : "Nothing linked yet. Add games with Y.";
+            Status = TouchMode.On ? "Nothing linked yet." : $"Nothing linked yet. Add games with {PadNames.Of("Y")}.";
             return;
         }
 
@@ -688,6 +695,9 @@ public partial class SavePickerViewModel : ObservableObject
 
     private async Task<PickedFolder?> PickRootAsync(EmulatorKind kind)
     {
+#if DESKTOP
+        DesktopFolderPicker.For = kind;
+#endif
         var folder = await _folderPicker.PickFolderAsync();
         if (folder is not null) _roots.AddRoot(new WatchedRoot(kind, folder.TreeId, folder.DisplayName));
         return folder;

@@ -316,6 +316,9 @@ public sealed class BatteryGauge : SKCanvasView
         }
         catch (Java.Lang.Exception) { }
 #endif
+#if DESKTOP
+        if (Gamepads.Battery() is { } battery) return battery;
+#endif
         return (1, false);
     }
 }

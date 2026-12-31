@@ -28,6 +28,10 @@ public sealed class AppUpdateService
 
     public async Task<AppUpdateCheck> CheckAsync(CancellationToken cancellationToken = default)
     {
+#if DESKTOP
+        // PKForge's releases are Android packages: the desktop version has its own.
+        return await DesktopUpdates.Current.CheckAsync(cancellationToken).ConfigureAwait(false);
+#else
         if (AppInfo.Current.PackageName?.EndsWith(".debug", StringComparison.OrdinalIgnoreCase) == true)
             return new AppUpdateCheck(false, null, "Diagnostics builds are updated manually.");
 
@@ -68,6 +72,7 @@ public sealed class AppUpdateService
             AppUpdateRules.IsNewerVersion(AppInfo.Current.VersionString, update.Version)
                 ? $"Version {update.Version} is available."
                 : $"PKForge {AppInfo.Current.VersionString} is up to date.");
+#endif
     }
 
     /// <summary>What went wrong goes to the log; the player reads what to do.</summary>
@@ -131,6 +136,8 @@ public sealed class AppUpdateService
         File.Move(temporary, destination, overwrite: true);
         StartAndroidInstall(destination);
         return AppUpdateInstallResult.InstallerOpened;
+#elif DESKTOP
+        return await DesktopUpdates.Current.InstallAsync(update, onProgress, cancellationToken).ConfigureAwait(false);
 #else
         await Launcher.OpenAsync(update.ReleaseUrl).ConfigureAwait(false);
         return AppUpdateInstallResult.ReleasePageOpened;
@@ -219,6 +226,10 @@ public sealed class AppUpdateService
             || maker.Equals("POCO", StringComparison.OrdinalIgnoreCase)
             || maker.Equals("Redmi", StringComparison.OrdinalIgnoreCase));
 #pragma warning restore CA1416
+#endif
+#if DESKTOP
+    private static bool CanRequestInstalls() => false;
+    public static bool OpenInstallPermissionSettings() => false;
 #endif
 }
 

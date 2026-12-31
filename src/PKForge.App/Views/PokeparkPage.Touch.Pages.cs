@@ -199,11 +199,15 @@ public sealed partial class PokeparkPage
         var t = _pen.T;
         var (y, h) = (46f, Foot - 45);
         var x = MathF.Round(Side(y + h));
+#if DESKTOP
+        var (one, two) = (PageWide, 0f);
+#else
         const float one = 172;
         var two = PageWide - one - 3;
+#endif
         float Q(float at) => (y + h - at) * Slant;
         _pen.Blade(x, y, one, h, new ParkBlade(Slope: Slant));
-        _pen.Blade(x + one + 3, y, two, h, new ParkBlade(Slope: Slant));
+        if (two > 0) _pen.Blade(x + one + 3, y, two, h, new ParkBlade(Slope: Slant));
         float First(float at) => x + one / 2 + Q(at);
         float Second(float at) => x + one + 3 + two / 2 + Q(at);
         var lift = MathF.Round((Foot - 346) / 2);
@@ -212,6 +216,7 @@ public sealed partial class PokeparkPage
         if (_morePictures is { } all)
         {
             if (all.Walker is { } device) _pen.Cloth.Detailed(device, First(walker), walker, WalkerDevice.Width * WholeScale(2 / 3f));
+            if (two > 0) {
             // The painter's previews are three times the size of a unit.
             var top = 62 + lift;
             if (all.Park is { } park) { var w = park.Width / 3f; _pen.Cloth.Detailed(park, Second(top + 44), top + park.Height / 6f, w, smooth: true); }
@@ -219,14 +224,15 @@ public sealed partial class PokeparkPage
             var m = Second(top + 50);
             if (all.Egg is { } egg) _pen.Cloth.Detailed(egg, m - egg.Width / 6f - 2, top + egg.Height / 6f, egg.Width / 3f, smooth: true);
             if (all.Steps is { } steps) _pen.Cloth.Detailed(steps, m + steps.Width / 6f + 2, top + steps.Height / 6f, steps.Width / 3f, smooth: true);
+            }
         }
         _pen.Text(First(Foot - 44), Foot - 44, "Pokéwalker", t.Text, 2, SKTextAlign.Center);
-        _pen.Text(Second(Foot - 57), Foot - 57, "Home-screen", t.Text, 2, SKTextAlign.Center);
-        _pen.Text(Second(Foot - 31), Foot - 31, "widgets", t.Text, 2, SKTextAlign.Center);
+        if (two > 0) _pen.Text(Second(Foot - 57), Foot - 57, "Home-screen", t.Text, 2, SKTextAlign.Center);
+        if (two > 0) _pen.Text(Second(Foot - 31), Foot - 31, "widgets", t.Text, 2, SKTextAlign.Center);
         if (_sel == 0) Rim(x, y, one, h);
-        if (_sel == 1) Rim(x + one + 3, y, two, h);
+        if (_sel == 1 && two > 0) Rim(x + one + 3, y, two, h);
         _pen.Hit(x + h * Slant / 2, y, one, h, () => FromPage(() => new WalkerWindow(this, false)));
-        _pen.Hit(x + one + 3 + h * Slant / 2, y, two, h, () => FromPage(() => Outside(() => WidgetMenu.ShowAsync(_host, HomeWidgetTab.Pokepark))));
+        if (two > 0) _pen.Hit(x + one + 3 + h * Slant / 2, y, two, h, () => FromPage(() => Outside(() => WidgetMenu.ShowAsync(_host, HomeWidgetTab.Pokepark))));
         RightPlate(Foot - 161, "px_rarity", "Statue", _notebook.Statue.ToString(), () => FromPage(() => new StatueWindow(this, true)), pad: _sel == 2);
         RightPlate(Foot - 106, "art_info", "How to play", null, () => FromPage(() => new HelpWindow(this)), pad: _sel == 3);
         RightPlate(Foot - 51, "art_records", "Credits", null, () => FromPage(() => new CreditsWindow(this, true)), pad: _sel == 4);

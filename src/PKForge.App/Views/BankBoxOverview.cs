@@ -131,7 +131,7 @@ public sealed partial class BankBoxOverview : BoxOverview
         ForgetLayout();
         var shown = Shown();
         if (shown.Count > 0 && !shown.Contains(Cursor)) Cursor = shown[0];
-        Status = _view is null ? "" : "L/R in the box stay within this group.";
+        Status = _view is null ? "" : $"{PadNames.Of("L")}/{PadNames.Of("R")} in the box stay within this group.";
         SnapNext = true;
         Repaint();
     }

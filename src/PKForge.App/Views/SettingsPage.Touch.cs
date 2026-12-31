@@ -34,7 +34,11 @@ internal interface ISettingsHome
     Task<bool> DoAsync(SettingsDeed deed, object? about);
 }
 
+#if DESKTOP
+internal enum SettingsPart { Games, Look, Sound, Editing, Help, Widgets }
+#else
 internal enum SettingsPart { Games, Look, Sound, Editing, Widgets, Help }
+#endif
 
 /// <summary>Settings for the fingers: six parts at the left of the cut, all a part holds at its right.</summary>
 internal sealed partial class SettingsPage : TouchOverlay
@@ -43,7 +47,11 @@ internal sealed partial class SettingsPage : TouchOverlay
     private const float Foot = 146, X = Foot + 14;
 
     private static readonly (string Icon, string Name)[] Parts =
+#if DESKTOP
+        [("px_game", "Games"), ("px_palette", "Look"), ("art_music", "Sound"), ("art_edit", "Editing"), ("art_info", "Help")];
+#else
         [("px_game", "Games"), ("px_palette", "Look"), ("art_music", "Sound"), ("art_edit", "Editing"), ("art_park", "Widgets"), ("art_info", "Help")];
+#endif
 
     private readonly ISettingsHome _home;
     private readonly TaskCompletionSource<(SettingsDeed Deed, object? About)?> _done = new(TaskCreationOptions.RunContinuationsAsynchronously);

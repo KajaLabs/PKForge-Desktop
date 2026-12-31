@@ -782,7 +782,7 @@ public sealed partial class PokeparkPage
 
         public override void Press(PadButton button, int way)
         {
-            if (button == PadButton.B) { if (_menu) P.OpenPark(PageMore, 2); else P.LeavePark(); }
+            if (button == PadButton.B) { if (_menu) P.OpenPark(PageMore, MoreRow(2)); else P.LeavePark(); }
             else if (button == PadButton.X) P.Go(ParkMode.Window, new CreditsWindow(P, false, _menu));
             else if (way is 0 or 2) Sel = (Sel + (way == 2 ? 1 : ParkNotebook.StarsFor.Count - 1)) % ParkNotebook.StarsFor.Count;
             else if (button == PadButton.A && Has(Sel) && (ParkRank)Sel != P._notebook.Statue)

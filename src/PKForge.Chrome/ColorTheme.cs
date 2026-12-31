@@ -92,6 +92,9 @@ public sealed partial record ColorTheme
     /// <summary>Raised after <see cref="Current"/> changes, for caches to drop themed pixels.</summary>
     public static event Action? Changed;
 
+    /// <summary>What was painted and kept is painted again, in the same colours.</summary>
+    public static void Repaint() => Version++;
+
     /// <summary>Makes <paramref name="theme"/> the current theme; nothing happens when it already is.</summary>
     public static void Apply(ColorTheme theme)
     {

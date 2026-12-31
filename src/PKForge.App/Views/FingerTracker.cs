@@ -71,6 +71,15 @@ internal sealed class FingerTracker(Action? repaint = null)
         var before = Pressed;
         var result = _gesture.Handle(args.Id, known, args.Location.X, args.Location.Y, slop, Environment.TickCount64);
         if (known == FingerPhase.Down && _gesture.Pressing && args.Id == _gesture.Finger) WaitForHold();
+#if DESKTOP
+        // The mouse's other button is the long hold, at once; it never taps.
+        if (known == FingerPhase.Down && args.MouseButton == SKMouseButton.Right && _gesture.Pressing && args.Id == _gesture.Finger)
+        {
+            _press++;
+            if (LongHold is { } hold && hold(Start)) MouseBack.Taken = _gesture.Hold();
+            else _gesture.Drop();
+        }
+#endif
         if (Pressed != before) repaint?.Invoke();
         return result;
     }
@@ -85,6 +94,23 @@ internal sealed class FingerTracker(Action? repaint = null)
         _gesture.Drop();
         if (pressed) repaint?.Invoke();
     }
+
+#if DESKTOP
+    /// <summary>The wheel over a canvas, which comes as a drag of its middle button: how many boxes it turned with this event, down first.</summary>
+    /// <param name="from">Where the last turn was; kept by the screen.</param>
+    public static int WheelTurns(SKCanvasView canvas, SKTouchEventArgs args, ref float from) => WheelTurns(Slop(canvas), args, ref from);
+
+    public static int WheelTurns(float slop, SKTouchEventArgs args, ref float from)
+    {
+        args.Handled = true;
+        if (args.ActionType == SKTouchAction.Pressed) from = args.Location.Y;
+        if (args.ActionType != SKTouchAction.Moved) return 0;
+        var step = 47f * slop / SlopDp;
+        var turns = (int)((from - args.Location.Y) / step);
+        from -= turns * step;
+        return turns;
+    }
+#endif
 
     private void WaitForHold()
     {

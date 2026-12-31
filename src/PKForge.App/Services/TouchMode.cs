@@ -1,4 +1,6 @@
+#if ANDROID
 using Android.Views;
+#endif
 
 namespace PKForge.App.Services;
 
@@ -34,6 +36,10 @@ public static class TouchMode
     /// <summary>What this device looks made for: the answer to offer first, never one to take by itself.</summary>
     public static PlayStyle Guess()
     {
+#if DESKTOP
+        // A keyboard has all of the handheld's buttons, and its pages say which key does what. A mouse works in both.
+        return PlayStyle.Handheld;
+#else
         try
         {
             var pads = (InputDevice.GetDeviceIds() ?? []).Select(InputDevice.GetDevice).OfType<InputDevice>()
@@ -46,10 +52,13 @@ public static class TouchMode
             AppLog.Warn("touch", $"The input devices could not be read: {error.Message}");
             return PlayStyle.Touch;
         }
+#endif
     }
 
+#if !DESKTOP
     // Before Android 10 an app cannot ask, so a pad counts as the device's own.
     private static bool BuiltIn(InputDevice pad) => !OperatingSystem.IsAndroidVersionAtLeast(29) || !pad.IsExternal;
+#endif
 
     private static PlayStyle? Read()
     {

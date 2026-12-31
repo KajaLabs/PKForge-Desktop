@@ -92,6 +92,11 @@ public sealed class GamepadRouter
     /// <summary>True when this screen is the one the pad speaks to: nothing is open over it.</summary>
     public bool IsTop(IPadHandler handler) => _stack.Count > 0 && ReferenceEquals(_stack[^1], handler);
 
+#if DESKTOP
+    /// <summary>True on Home itself: there is nothing to go back to.</summary>
+    public bool AtHome => _stack.Count > 0 && _stack[^1] is Views.HomePage;
+#endif
+
     public bool Dispatch(PadButton button)
     {
         if (_stack.Count == 0) return false;

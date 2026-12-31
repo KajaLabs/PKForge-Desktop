@@ -77,10 +77,16 @@ public sealed partial class HomePage
         }
         SKRect Of(IView view)
         {
+#if DESKTOP
+            var place = DesktopWindow.PlaceOf(view);
+            if (!place.IsEmpty) place.Offset(-origin.X, -origin.Y);
+            return place;
+#else
             if (view.Handler?.PlatformView is not Android.Views.View { Width: > 0, IsAttachedToWindow: true } platform) return SKRect.Empty;
             var at = new int[2];
             platform.GetLocationInWindow(at);
             return SKRect.Create(at[0] - origin.X, at[1] - origin.Y, platform.Width, platform.Height);
+#endif
         }
         var (area, header, cards) = (Of(_shelfArea), Of(_headerRow), _cards.Select(Of).ToArray());
         if (area.IsEmpty || header.IsEmpty || cards.Any(card => card.IsEmpty)) return false;

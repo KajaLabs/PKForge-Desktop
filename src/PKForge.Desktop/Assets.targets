@@ -1,0 +1,52 @@
+<Project>
+  <!--
+    The app's own assets under the names the app opens them by, as files in the assets folder beside the program.
+    Kept in step with the MauiAsset list of ../PKForge.App/PKForge.App.csproj.
+  -->
+  <ItemGroup>
+    <PackageAsset Include="../PKForge.App/Resources/Fonts/*.txt;../PKForge.App/Resources/Licenses/*.txt" LogicalName="licenses/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/dex/*.bin.gz" LogicalName="dex/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/AppIcon/pkforge.png" LogicalName="ui/logo.png" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/logo/*.png" LogicalName="ui/logo/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/egg/*.png" LogicalName="ui/egg/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/art/*.png" LogicalName="ui/art/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/gift/*.png" LogicalName="ui/gift/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/walker/*.png" LogicalName="ui/walker/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/portal/*.png" LogicalName="ui/portal/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Sounds/*" Exclude="../PKForge.App/Resources/Sounds/*.m4a" LogicalName="sounds/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Music/*.ogg" LogicalName="music/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/BadApple/*" Exclude="../PKForge.App/Resources/BadApple/*.m4a" LogicalName="badapple/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Events/*.bin.gz" LogicalName="events/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Pokemon Sprites/*.png" LogicalName="sprites/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Shiny Sprites/*.png" LogicalName="sprites/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/lumi/*.png" LogicalName="sprites/lumi/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Showdown/icons.png" LogicalName="showdown/icons.png" />
+    <PackageAsset Include="../PKForge.App/Resources/Showdown/unknown.png" LogicalName="showdown/unknown.png" />
+    <PackageAsset Include="../PKForge.App/Resources/Showdown/front/*.png" LogicalName="showdown/front/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Showdown/front-shiny/*.png" LogicalName="showdown/front-shiny/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Pokemon Sprites/a_9*.png" LogicalName="artwork/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Pokemon Sprites/a_10*.png" LogicalName="artwork/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Pokemon Sprites/a_*-*.png" Exclude="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Pokemon Sprites/a_9*.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Pokemon Sprites/a_10*.png" LogicalName="artwork/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/ball/*.png" LogicalName="balls/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_80.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_81.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_82.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_83.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_84.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_85.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_107.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_108.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_109.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_110.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_221.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_226.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_227.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_233.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_235.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_252.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_321.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_322.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_323.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_324.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_325.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_326.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_327.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_537.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_646.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_647.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_849.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_1116.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_1117.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_1253.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_1254.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_1582.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Big Items/bitem_1592.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_1691.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_1861.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_2344.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_2402.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_2403.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_2404.png;../../external/PKHeX/PKHeX.Drawing.PokeSprite/Resources/img/Artwork Items/aitem_2482.png" LogicalName="evolution/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.Misc/Resources/img/ribbons/*.png" LogicalName="ribbons/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.Misc/Resources/img/box/**/*.png" Exclude="../../external/PKHeX/PKHeX.Drawing.Misc/Resources/img/box/**/*colo.png;../../external/PKHeX/PKHeX.Drawing.Misc/Resources/img/box/**/*xd.png" LogicalName="wallpapers/%(Filename)%(Extension)" />
+    <PackageAsset Include="../../external/PKHeX/PKHeX.Drawing.Misc/Resources/img/ribbons/ribbonchampionkalos.png" LogicalName="ui/pksm/ribbon_award.png" />
+    <PackageAsset Include="../PKForge.App/Resources/GameArt/*.png" LogicalName="gameart/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/GameHero/*.png" LogicalName="gamehero/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/GameLogo/*.png" LogicalName="gamelogo/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/pksm/*.png" LogicalName="ui/pksm/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/kinds/*.png" LogicalName="ui/kinds/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/items/*.png" LogicalName="ui/items/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/design/*.png" LogicalName="ui/design/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/UI/theme/*.png" LogicalName="ui/theme/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Pokepark/park/*.png" LogicalName="pokepark/park/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Pokepark/widget/*.png" LogicalName="pokepark/widget/%(Filename)%(Extension)" />
+    <PackageAsset Include="../PKForge.App/Resources/Fonts/*.ttf" LogicalName="%(Filename)%(Extension)" />
+    <!-- AAC has no free decoder that comes with every system: the same sounds in Ogg, under the names the app knows. -->
+    <PackageAsset Include="Assets/sounds/*.ogg" LogicalName="sounds/%(Filename).m4a" />
+    <PackageAsset Include="Assets/badapple/*.ogg" LogicalName="badapple/%(Filename).m4a" />
+    <PackageAsset Include="Assets/licenses/*" LogicalName="licenses/%(Filename)%(Extension)" />
+    <Content Include="@(PackageAsset)" Link="assets/%(LogicalName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

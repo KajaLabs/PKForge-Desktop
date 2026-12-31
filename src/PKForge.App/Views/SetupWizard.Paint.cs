@@ -170,10 +170,15 @@ internal sealed partial class SetupWizard
 
     private void Measure()
     {
+#if DESKTOP
+        // It covers the whole window: its corner is the window's.
+        if (_view is not null && _info.Width > 0 && _home.MeasureStage(_info, default)) _pieces++;
+#else
         if (_view is not { IsAttachedToWindow: true } view || _canvas is not { } canvas || _info.Width == 0) return;
         var at = new int[2];
         view.GetLocationInWindow(at);
         if (_home.MeasureStage(_info, new(at[0] + ScreenEdge.Of(canvas, canvas.CanvasSize.Width).Left, at[1]))) _pieces++;
+#endif
     }
 
     private SKImage? Picture(string name, SKSizeI size, object key, Action<SKCanvas> paint, bool opaque = false)
@@ -407,7 +412,7 @@ internal sealed partial class SetupWizard
             var middle = x + wide / 2;
             a.Plate(Lean(middle - half, middle + half, y + tall, y + tall + 50), on ? DialPlate.Gloss with { Width = 2 } : DialPlate.Cold, shadow: true);
             a.Text(name, middle + 1, y + tall + 20, on ? t.Ink : t.ColdInk, 24, SKTextAlign.Center, t.Shade);
-            a.Text(i == 0 ? "With buttons" : "With touch", middle - 2, y + tall + 39, on ? t.Ink : t.ColdInk, 12, SKTextAlign.Center);
+            a.Text(i == 0 ? PlayStyleScreen.ButtonsLine : "With touch", middle - 2, y + tall + 39, on ? t.Ink : t.ColdInk, 12, SKTextAlign.Center);
             var index = i;
             Hit(at, [new(x - 8, y - 8), new(x + wide + 8, y - 8), new(x + wide + 8, y + tall + 54), new(x - 8, y + tall + 54)], ask => Touched(ask, index));
         }

@@ -833,20 +833,20 @@ public sealed partial class PokeparkPage
 
     private static readonly ParkLesson[] Lessons =
     [
-        new("Meet a Pokémon", "Press A, or tap it: its four needs open around it. A again, or a finger held on it, pats it.", ParkMode.Rose, 4200, null, (300, KeyA)),
+        new("Meet a Pokémon", "Press {A}, or tap it: its four needs open around it. {A} again, or a finger held on it, pats it.", ParkMode.Rose, 4200, null, (300, KeyA)),
         new("Give it what it needs", "One direction, one gesture. Food, energy, fun and friends fall with time. Left hungry and tired too long, it falls unwell: a berry cures it.", ParkMode.Rose, 5600,
             (p, t) => { if (t is > 1500 and < 1800) (p._pressed, p._pressedAt) = (Lowest(p.Aimed!), p.Clock); }, (1500, "▲")),
         new("Feed it", "The hungry ones show it. Its nature decides which berry it likes.", ParkMode.Carry, 5200, (p, t) => p._berry = (int)(t / 900 % 5), (900, KeyLr), (1800, KeyLr), (2700, KeyLr), (3600, KeyLr)),
         new("Play", "Six games. Whether it plays depends on its temperament and your bond.", ParkMode.Games, 5400, (p, t) => p._sel = (int)(t / 900 % 6), (900, "▼"), (1800, "▼"), (2700, "▼"), (3600, "▼"), (4500, "▼")),
-        new("Look around", "Left stick or a finger moves the park, right stick or a pinch zooms. L and R go to the next place, ◀ ▶ to the next Pokémon.", ParkMode.Explore, 5600, null, (900, KeyLr), (3000, KeyLr)),
-        new("Go where it happens", "When something happens, it waits on the edge: X goes there. Leave the pad alone and the camera goes by itself.", ParkMode.Explore, 5200, null, (2200, KeyX)),
-        new("Take a photo", "X lines it up, A takes it. The photos are in +, Today: special scenes fill the Notebook too.", ParkMode.Photo, 4600, null, (400, KeyX), (2300, KeyA)),
+        new("Look around", "Left stick or a finger moves the park, right stick or a pinch zooms. {L} and {R} go to the next place, ◀ ▶ to the next Pokémon.", ParkMode.Explore, 5600, null, (900, KeyLr), (3000, KeyLr)),
+        new("Go where it happens", "When something happens, it waits on the edge: {X} goes there. Leave the pad alone and the camera goes by itself.", ParkMode.Explore, 5200, null, (2200, KeyX)),
+        new("Take a photo", "{X} lines it up, {A} takes it. The photos are in {+}, Today: special scenes fill the Notebook too.", ParkMode.Photo, 4600, null, (400, KeyX), (2300, KeyA)),
         new("Call it over", "Hold your finger on the grass. The Pokémon you picked comes if it trusts you.", ParkMode.Explore, 4200,
             (p, t) => { if (p.Aimed is { } a && t is > 1000 and < 1040) p._called = (new ParkPoint(a.X + 44, a.Y + 6), p.Clock); }),
-        new("Know it", "X opens everything about it and its friends. Talk, Snack and Relax raise your bond a little each day, up to five hearts.", ParkMode.About, 5200, null, (300, KeyX)),
+        new("Know it", "{X} opens everything about it and its friends. Talk, Snack and Relax raise your bond a little each day, up to five hearts.", ParkMode.About, 5200, null, (300, KeyX)),
         new("Wild visitors", "Say hello, or befriend one with a berry, a ball or patience, and bring it to your Bank.", ParkMode.Rose, 5200, null, (900, KeyA)),
         new("They need you", "A Snorlax asleep in the way: open it and play the Poké Flute. A Psyduck in trouble in the water: pull it out.", ParkMode.Explore, 5600),
-        new("Every day", "+, Today gives three things to do. Do all three to find something rare.", ParkMode.Park, 4600, null, (300, KeyPlus)),
+        new("Every day", "{+}, Today gives three things to do. Do all three to find something rare.", ParkMode.Park, 4600, null, (300, KeyPlus)),
         new("While you are away", "Residents partly look after themselves, and the park tells you what happened when you come back.", ParkMode.Explore, 4600),
     ];
 
@@ -861,7 +861,7 @@ public sealed partial class PokeparkPage
 
         public override void Press(PadButton button, int way)
         {
-            if (button == PadButton.B) P.OpenPark(PageMore, 3);
+            if (button == PadButton.B) P.OpenPark(PageMore, MoreRow(3));
             else if (way is 0 or 2) Sel = (Sel + (way == 2 ? 1 : Lessons.Length - 1)) % Lessons.Length;
             else if (button == PadButton.A) P.Teach(Sel);
         }
@@ -930,7 +930,7 @@ public sealed partial class PokeparkPage
         var t = _pen.T;
         _pen.Cloth.Hits.Clear();
         var got = ParkPen.Wide("Got it") + 34;
-        var lines = ParkPen.Wrap(lesson.Text, _pen.W - 40 - got);
+        var lines = ParkPen.Wrap(PadNames.In(lesson.Text), _pen.W - 40 - got);
         var high = 12 + lines.Count * 14;
         _pen.Rect(0, _pen.H - high, _pen.W, high, t.Body);
         _pen.Rect(0, _pen.H - high, _pen.W, 1, t.Line);
@@ -976,7 +976,7 @@ public sealed partial class PokeparkPage
 
         public override void Press(PadButton button, int way)
         {
-            if (button is PadButton.A or PadButton.B) { if (_menu) P.OpenPark(PageMore, 4); else P.Go(ParkMode.Window, new StatueWindow(P, _statueMenu)); }
+            if (button is PadButton.A or PadButton.B) { if (_menu) P.OpenPark(PageMore, MoreRow(4)); else P.Go(ParkMode.Window, new StatueWindow(P, _statueMenu)); }
             else if (way is 0 or 2) (_roll, _held) = (Math.Max(0, _roll + (way == 2 ? 40 : -40)), true);
         }
 

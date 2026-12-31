@@ -575,7 +575,9 @@ public sealed partial class BankPage : ISystemBackHandler
                 Add(place is not null, CompareFlow.Choice, CompareFlow.Option(place).Name);
                 Add(true, "Export .pk file", "Export .pk");
                 Add(true, "Save .pk file to a folder", "To folder");
+#if !DESKTOP
                 Add(true, "Set as widget partner", "Widget");
+#endif
                 Add(!held, "Release from bank", "Release");
                 Add(!held, "Release to the Wilds", "To Wilds");
                 break;

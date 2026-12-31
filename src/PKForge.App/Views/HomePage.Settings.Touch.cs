@@ -62,6 +62,9 @@ public sealed partial class HomePage
     private async Task<bool> LinkEmulatorAsync(string emulator)
     {
         if (SaidBusy()) return false;
+#if DESKTOP
+        var link = _viewModel.LinkAsync(AddGamesPage.KindOf(emulator));
+#else
         var link = (emulator switch
         {
             "RetroArch" => _viewModel.AddRetroArchCommand,
@@ -80,6 +83,7 @@ public sealed partial class HomePage
             "PokeDaisy" => _viewModel.AddPokeDaisyCommand,
             _ => throw new ArgumentOutOfRangeException(nameof(emulator)),
         }).ExecuteAsync(null);
+#endif
         while (!link.IsCompleted)
         {
             if (_viewModel.IsBusy) return true;
@@ -118,7 +122,7 @@ public sealed partial class HomePage
                 case SettingsDeed.Relink:
                     var waiting = AppDataTransfer.ToRelink;
                     var choice = await PadMenu.ShowAsync(page._hostGrid, "Folders to link again",
-                        $"An Android folder permission stays on the device that gave it. Link these again here:\n{string.Join("\n", waiting.Select(r => $"• {SaveDescriptions.EmulatorName(r.Kind)} · {r.DisplayName}"))}",
+                        $"Linked folders stay on the device that linked them. Link these again here:\n{string.Join("\n", waiting.Select(r => $"• {SaveDescriptions.EmulatorName(r.Kind)} · {r.DisplayName}"))}",
                         "Link an emulator", "Forget the list", "Close");
                     if (choice == "Link an emulator") return !await page.ShowLinkTouchAsync();
                     if (choice == "Forget the list") AppDataTransfer.SetToRelink([]);

@@ -8,6 +8,13 @@ namespace PKForge.App.Views;
 public sealed partial class PokeparkPage
 {
     private const string PageResidents = "Residents", PageSky = "Sky and sound", PageMore = "More", PageToday = "Today";
+    /// <summary>Where a row of More stands: a computer has no home-screen widgets, the second one.</summary>
+    private static int MoreRow(int row) =>
+#if DESKTOP
+        !Services.TouchMode.On && row > 1 ? row - 1 : row;
+#else
+        row;
+#endif
     private static readonly string[] ParkPages = [PageResidents, PageSky, PageMore, PageToday];
 
     private string? _page;
@@ -111,7 +118,9 @@ public sealed partial class PokeparkPage
                 return
                 [
                     new("Pokéwalker", null, "art_origin", Open: () => Go(ParkMode.Window, new WalkerWindow(this, false))),
+#if !DESKTOP
                     new("Home-screen widgets", null, "px_box", Open: () => Outside(() => WidgetMenu.ShowAsync(_host, HomeWidgetTab.Pokepark))),
+#endif
                     new("Statue", _notebook.Statue.ToString(), "px_rarity", Open: () => Go(ParkMode.Window, new StatueWindow(this, true)), See: () => new ParkPoint(505, 880)),
                     new("How to play", null, "art_info", Open: () => Go(ParkMode.Window, new HelpWindow(this))),
                     new("Credits", null, "art_records", Open: () => Go(ParkMode.Window, new CreditsWindow(this, true)), See: () => new ParkPoint(505, 880)),
@@ -362,7 +371,7 @@ public sealed partial class PokeparkPage
         [
             new(PageResidents, Icon: "art_park", Big: 2, Sub: $"{_scene.Residents.Count} of {PokeparkService.MaximumResidents}", Fill: _scene.Residents.Count / (float)PokeparkService.MaximumResidents),
             new(PageSky, Icon: "px_palette", Big: 2, Sub: $"{life.Phase} · {life.Weather}", Fill: life.Phase switch { ParkDayPhase.Morning => 0.15f, ParkDayPhase.Day => 0.45f, ParkDayPhase.Evening => 0.75f, _ => 1 }),
-            new(PageMore, Icon: "art_tree", Big: 2, Sub: "Walker, widgets"),
+            new(PageMore, Icon: "art_tree", Big: 2, Sub: "Walker, statue"),
             new(PageToday, Icon: "px_calendar", Big: 2, Sub: $"{done} of {goals.Goals.Count} goals", Fill: goals.Goals.Count == 0 ? 0 : goals.Goals.Select((g, i) => Math.Min(1, goals.Progress[i] / (float)g.Count)).Average()),
         ], "root", 178, 46);
         Keys(true, K(KeyB, "Back to the park", PadButton.B));

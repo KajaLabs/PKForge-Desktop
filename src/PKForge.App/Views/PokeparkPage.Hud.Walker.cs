@@ -303,7 +303,9 @@ public sealed partial class PokeparkPage
                     async () => { await WalkerClosedCounting.RequestNotificationsAsync(); await Task.Run(WalkerClosedCounting.Sync); },
                     () => Task.Run(() => { WalkerClosedCounting.Save(WalkerClosedCounting.Settings with { NotificationsAsked = true }); WalkerClosedCounting.Sync(); }), Clock);
             });
+#if !DESKTOP
             if (_ask is null) P.Outside(() => WidgetMenu.OfferOnceAsync(P._host, HomeWidgetKind.Walker, $"The Pocket Pokéwalker widget shows {mon.Name}'s steps and watts on your home screen."));
+#endif
         }
 
         /// <summary>Asks for the physical activity permission; granted, the walk counts from now on.</summary>

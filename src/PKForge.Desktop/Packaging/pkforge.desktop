@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PKForge
+Comment=Pokémon save editor and bank
+Exec=PKForge
+Icon=pkforge
+Categories=Game;Utility;
+Terminal=false

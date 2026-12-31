@@ -233,11 +233,15 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     {
         view.HandlerChanged += (_, _) =>
         {
+#if DESKTOP
+            if (view.Handler?.PlatformView is Avalonia.Input.InputElement platform) platform.Focusable = false;
+#else
             if (view.Handler?.PlatformView is Android.Views.View platform)
             {
                 platform.Focusable = false;
                 platform.FocusableInTouchMode = false;
             }
+#endif
         };
     }
 
@@ -251,6 +255,9 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     /// <param name="onPress">The finger is on it (true), or not any more: what answers before the tap does.</param>
     private static void AttachPress(View view, Action<bool> onPress, Action onTap, Action onLongPress)
     {
+#if DESKTOP
+        PointerPress.Attach(view, onPress, () => TouchGuard.Run("HomePage.Tap", onTap), () => TouchGuard.Run("HomePage.Hold", onLongPress));
+#else
         view.HandlerChanged += (_, _) =>
         {
             if (view.Handler?.PlatformView is not Android.Views.View platform) return;
@@ -312,6 +319,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                 e.Handled = true;
             };
         };
+#endif
     }
 
     // Once per launch, not per page: a color scheme change rebuilds Home, and the new page
@@ -451,7 +459,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     // ── With buttons or by touch ────────────────────────────────────────────
 
-    private static string PlayStyleName => TouchMode.On ? "Phone or tablet" : "Handheld";
+    private static string PlayStyleName => TouchMode.On ? PlayStyleScreen.NameOf(PlayStyle.Touch) : PlayStyleScreen.NameOf(PlayStyle.Handheld);
 
     /// <summary>"How do you play?", on today's answer, or on what this device looks made for. B changes nothing.</summary>
     private async Task AskPlayStyleAsync()
@@ -517,7 +525,11 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     public bool OnSystemBack()
     {
         if (_zone != 0) return OnPadButton(PadButton.B);
+#if DESKTOP
+        DesktopWindow.Minimize();
+#else
         Platform.CurrentActivity?.MoveTaskToBack(true);
+#endif
         return true;
     }
 
@@ -834,6 +846,25 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             await ShowLinkTouchAsync();
             return;
         }
+#if DESKTOP
+        while (true)
+        {
+            var console = await PadMenu.ShowAsync(_hostGrid, "Add games", null,
+                [.. AddGamesPage.Consoles.Select(c => new PadOption(c.Name, IconPath: c.Icon)), new PadOption(AddGamesPage.File, IconPath: "file")]);
+            if (console is null) return;
+            if (console == AddGamesPage.File) { await LinkFileAsync(); return; }
+            var name = await PadMenu.ShowAsync(_hostGrid, console, null,
+                [.. AddGamesPage.Consoles.First(c => c.Name == console).Emulators.Select(e => new PadOption(e.Name, IconPath: e.Icon))]);
+            if (name is null) continue;
+            var go = await PadMenu.ShowAsync(_hostGrid, $"Link {name}",
+                $"Save in the game and close it first.\n\nFolder: {AddGamesPage.FolderOf(name)}\n\nAfter editing, start the game normally: loading an old save state would undo your edits.",
+                new PadOption("Choose folder", IconPath: "folder"), new PadOption("Back", IconPath: "back"));
+            if (go != "Choose folder") continue;
+            if (SaidBusy()) return;
+            await _viewModel.LinkAsync(AddGamesPage.KindOf(name));
+            return;
+        }
+#else
         while (true)
         {
             var platform = await PadMenu.ShowAsync(_hostGrid, "Add games", null,
@@ -918,6 +949,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
             }
             return;
         }
+#endif
     }
 
     // ── Settings ────────────────────────────────────────────────────────────
@@ -963,7 +995,9 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
                     : "Emulators, files, rescan"),
                 new(LookSection, IconPath: "palette", Detail: "Colors, animations, music, cries"),
                 // Its own row, one press from Home: the widgets live outside PKForge, so nothing inside points at them.
+#if !DESKTOP
                 new(WidgetsSection, IconPath: "park", Detail: "Park, Pokéwalker, partner, egg"),
+#endif
                 new(EditingSection, IconPath: "history", Detail: "Restore points and modes"),
                 new(HelpSection, IconPath: "info", Detail: "About, updates, logs"),
                 new("Quit PKForge", IconPath: "quit"),
@@ -1038,14 +1072,20 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         (new($"Animations: {MotionSetting.Name(MotionSetting.Level)}", IconPath: "gears", Detail: MotionSetting.Describe(MotionSetting.Level)), Stay(CycleMotionAsync)),
         (new($"UI scale: {UiScaleSetting.Name(UiScaleSetting.Percent)}", IconPath: "compact", Detail: UiScaleSetting.Describe(UiScaleSetting.Percent)), Stay(CycleUiScaleAsync)),
         (new("How do you play?", IconPath: "platform-gba", Detail: PlayStyleName), Stay(AskPlayStyleAsync)),
+#if DESKTOP
+        (new(SecondScreenMode.UserOff ? "Second window: OFF" : "Second window: ON", IconPath: "compact", Detail: "Shows the lower screen."), Stay(ToggleSecondScreenAsync)),
+#else
         (new(SecondScreenMode.UserOff ? "Second screen: OFF" : "Second screen: ON", IconPath: "compact", Detail: "OFF leaves it free for an emulator."), Stay(ToggleSecondScreenAsync)),
+#endif
         (new("Sprite packs", IconPath: "download"), Leave(ShowSpritePacksAsync)),
         (new("Music", IconPath: "music", Detail: "PKForge's, or your own files."), Stay(ShowMusicAsync)),
         (new($"Pokémon cries: {CryMenu.Describe(IPlatformApplication.Current!.Services.GetRequiredService<CryService>())}", IconPath: "pokedex"), Stay(() => CryMenu.ShowAsync(_hostGrid, text => _viewModel.Status = text))),
         (new($"Menu sounds: {(MenuSounds.IsOn ? "ON" : "OFF")}", IconPath: "music"), Stay(ToggleMenuSoundsAsync)),
         (new($"Achievement sound: {(GameSound.Achievement.IsOn ? "ON" : "OFF")}", IconPath: "achievements"), Stay(() => ToggleSoundAsync(GameSound.Achievement))),
         (new($"Evolution sound: {(GameSound.Evolution.IsOn ? "ON" : "OFF")}", IconPath: "evolve"), Stay(() => ToggleSoundAsync(GameSound.Evolution))),
+#if !DESKTOP
         (new("Home-screen widgets", IconPath: "park"), () => WidgetMenu.ShowAsync(_hostGrid, HomeWidgetTab.Pokepark)),
+#endif
     ]);
 
     /// <summary>
@@ -1223,7 +1263,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         var waiting = AppDataTransfer.ToRelink;
         var names = string.Join("\n", waiting.Select(r => $"• {SaveDescriptions.EmulatorName(r.Kind)} · {r.DisplayName}"));
         var choice = await PadMenu.ShowAsync(_hostGrid, "Folders to link again",
-            $"An Android folder permission stays on the device that gave it. Link these again here:\n{names}",
+            $"Linked folders stay on the device that linked them. Link these again here:\n{names}",
             "Link an emulator", "Forget the list", "Close");
         if (choice == "Link an emulator") await ShowLinkMenuAsync();
         else if (choice == "Forget the list") AppDataTransfer.SetToRelink([]);
@@ -1387,6 +1427,7 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
 
     private static string IconFor(EmulatorKind kind) => kind switch
     {
+        >= EmulatorKind.Mgba => AddGamesPage.IconOf(kind),
         EmulatorKind.RetroArch => "retroarch",
         EmulatorKind.MelonDS => "melonds",
         EmulatorKind.Linkboy => "linkboy",
@@ -1501,7 +1542,11 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
     {
         var service = IPlatformApplication.Current!.Services.GetRequiredService<AppUpdateService>();
         var overlay = LoadingOverlay.Show(_hostGrid, $"Downloading PKForge {update.Version}…",
+#if DESKTOP
+            "PKForge closes and opens again by itself.");
+#else
             "Android will ask you to confirm.");
+#endif
         AppUpdateInstallResult result;
         try
         {
@@ -1534,7 +1579,11 @@ public sealed partial class HomePage : ContentPage, ISystemBackHandler
         switch (result)
         {
             case AppUpdateInstallResult.InstallerOpened:
+#if DESKTOP
+                _viewModel.Status = "PKForge closes to update.";
+#else
                 _viewModel.Status = "Android is installing the update.";
+#endif
 #if ANDROID
                 // Android answers later, through the install receiver; a refusal is shown here.
                 void OnFailed(string reason)

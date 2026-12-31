@@ -46,7 +46,7 @@ public sealed class CryService
     private int _evictPending;
     private string? _lastCry;
     private DateTime _lastCryAt;
-#if ANDROID
+#if ANDROID || DESKTOP
     private global::Android.Media.MediaPlayer? _player;
 #endif
 
@@ -252,7 +252,9 @@ public sealed class CryService
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { AppLog.Warn("cries", $"Could not clear the cache: {error.Message}"); }
     }
 
-#if ANDROID
+#if DESKTOP
+    private static bool IsMuted() => false; // the system's own mixer decides
+#elif ANDROID
     private static bool IsMuted()
     {
         if (global::Android.App.Application.Context.GetSystemService(global::Android.Content.Context.AudioService) is not global::Android.Media.AudioManager audio) return false;
@@ -261,7 +263,8 @@ public sealed class CryService
         // as the Thor sit on vibrate, so it must not silence cries.
         return audio.GetStreamVolume(global::Android.Media.Stream.Music) == 0;
     }
-
+#endif
+#if ANDROID || DESKTOP
     private bool StartPlayer(string path, CryFile cry)
     {
         StopPlayer();

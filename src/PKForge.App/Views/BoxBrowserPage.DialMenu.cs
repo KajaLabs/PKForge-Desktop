@@ -160,7 +160,9 @@ public sealed partial class BoxBrowserPage
                 new(compare.Name, "px_range", CompareFlow.Choice, Why: compare.Why),
                 new("RNG / IVs", "ivs", "RNG / IVs"),
                 new("Export", "art_export", Page: "export"),
+#if !DESKTOP
                 new("Widget partner", "art_friendship", "Set as widget partner", Told: "walks on your home screen."),
+#endif
                 new(locked ? "Unlock" : "Lock", "art_lock", "Lock / Unlock release", Told: locked ? "can be released again." : "can't be released by mistake."))),
             ["export"] = new("Export", "art_export", Rows(
                 new(".pk file", "px_file", "Export .pk file"),

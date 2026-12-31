@@ -17,6 +17,10 @@ public static class TouchGuard
     public static EventHandler<SKTouchEventArgs> Wrap(string area, EventHandler<SKTouchEventArgs> touch) =>
         (sender, args) =>
         {
+#if DESKTOP
+            var right = args.MouseButton == SKMouseButton.Right;
+            if (right && !MouseBack.Reaches(area)) return;
+#endif
             try { ScreenEdge.Touch(sender, args, touch); }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -24,6 +28,10 @@ public static class TouchGuard
                 args.Handled = true;
                 Failed("touch", area, error);
             }
+#if DESKTOP
+            // Nothing opened: the press goes on to the window, where it means Back.
+            if (right && args.ActionType == SKTouchAction.Pressed && !MouseBack.Taken) args.Handled = false;
+#endif
         };
 
     /// <summary>The same guard for what a tap or a long press starts.</summary>

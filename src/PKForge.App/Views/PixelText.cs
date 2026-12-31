@@ -1,3 +1,4 @@
+#if ANDROID
 using Microsoft.Maui.Handlers;
 using PKForge.Chrome;
 
@@ -28,3 +29,4 @@ public static class PixelText
         view.PaintFlags &= ~(Android.Graphics.PaintFlags.AntiAlias | Android.Graphics.PaintFlags.SubpixelText);
     }
 }
+#endif

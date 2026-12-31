@@ -10,7 +10,7 @@ public static class EmulatorSaveHeuristics
 {
     /// <summary>Extensions emulators use for flat save files (empty = extensionless, e.g. Switch "main").</summary>
     private static readonly string[] CandidateExtensions =
-        ["", ".sav", ".srm", ".bin", ".dat", ".gci", ".dsv", ".bak", ".main"];
+        ["", ".sav", ".srm", ".bin", ".dat", ".gci", ".dsv", ".bak", ".main", ".saveram"];
 
     /// <summary>Pokémon Switch title IDs, for friendly labels on Eden hits. Display-only.</summary>
     private static readonly Dictionary<string, string> SwitchTitles = new(StringComparer.OrdinalIgnoreCase)
@@ -117,5 +117,6 @@ public static class EmulatorSaveHeuristics
 
     /// <summary>NAND/SD-structured saves are the corruption-prone write path and get extra confirmation.</summary>
     public static bool RequiresExtraCare(EmulatorKind kind) =>
-        kind is EmulatorKind.Azahar or EmulatorKind.CitraMmj or EmulatorKind.Eden or EmulatorKind.PeanutsNative;
+        kind is EmulatorKind.Azahar or EmulatorKind.CitraMmj or EmulatorKind.Eden or EmulatorKind.PeanutsNative or EmulatorKind.Ryujinx
+            or EmulatorKind.Citron or EmulatorKind.Suyu or EmulatorKind.Yuzu or EmulatorKind.Citra or EmulatorKind.Lime3DS;
 }

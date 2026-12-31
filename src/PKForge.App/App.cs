@@ -46,13 +46,18 @@ public sealed class App : Application
         // Every page reads its chrome colors when it is built, so the scheme comes first.
         Services.ColorThemeSetting.ApplyStored();
 
+#if !DESKTOP
         // The keyboard resizes the window (MainActivity's SafeAreaListener pads it clear of the
         // keyboard) instead of panning: a popup's text field and its Set button stay visible.
         Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.Application.SetWindowSoftInputModeAdjust(
             this, Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific.WindowSoftInputModeAdjust.Resize);
+#endif
 
         // Warm both Skia faces off the ctor: the party view paints before the first
         // save opens, and its cached nickname font must never pin the placeholder.
+#if DESKTOP
+        PKForge.Chrome.PksmPaint.KeyName = KeyPrompts.Name;
+#endif
         PKForge.Chrome.PadMenuPaint.KeyArt = static (canvas, key, at) => Views.Kit.PaintKey(canvas, key, at);
         _ = Views.PixelFont.WarmAsync();
         _ = Views.PixelFont.WarmFallbackAsync();
@@ -105,6 +110,9 @@ public sealed class App : Application
         var services = IPlatformApplication.Current?.Services;
         if (services is null || Windows.Count == 0) return;
         Windows[0].Page = CreateRoot(services);
+#if DESKTOP
+        DesktopWindow.Restyle();
+#endif
         var host = services.GetService<PKForge.Domain.ISecondaryDisplayHost>();
         if (host is null || Services.SecondScreenMode.UserOff) return;
         try

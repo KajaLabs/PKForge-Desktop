@@ -387,8 +387,8 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
 
         var (trainer, time) = Who(session);
         if (_groupHeld || (_viewModel.SelectMode && _viewModel.MarkedCount > 0))
-            (trainer, time) = ($"{_viewModel.MarkedCount} marked", _marking ? "hold A to sweep" : null);
-        else if (_viewModel.SelectMode) (trainer, time) = ("Select", "hold A to sweep");
+            (trainer, time) = ($"{_viewModel.MarkedCount} marked", _marking ? $"hold {PadNames.Of("A")} to sweep" : null);
+        else if (_viewModel.SelectMode) (trainer, time) = ("Select", $"hold {PadNames.Of("A")} to sweep");
         else if (CompareFlow.Waiting is { } comparing) time = comparing;
         else if (HardcoreMode.IsOn) time = "Hardcore mode";
         else if (Access.Kind != SaveAccessKind.Open) time = "Read-only";
@@ -639,6 +639,9 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
     private void Touch(object? sender, SKTouchEventArgs args)
     {
         if (TouchMode.On) { TouchBoards(args); return; }
+#if DESKTOP
+        if (Mouse(args)) return;
+#endif
         var result = _finger.Handle(_canvas, args);
         if (result == FingerResult.Cancelled) LetGo();
         // Another finger on the glass is not followed: the press is still where the first one landed.
@@ -646,12 +649,70 @@ public sealed partial class BoxBrowserPage : IPadRightStickHandler
         switch (result)
         {
             case FingerResult.Tap: Tapped(); break;
+#if DESKTOP
+            case FingerResult.Drag when args.DeviceType == SKTouchDeviceType.Mouse && _pulling is null && !_sweeping && _fan is null && _menu is null && MousePicksUp(): break;
+#endif
             case FingerResult.Drag: Dragged(); break;
             case FingerResult.SwipeLeft: Slid(1); break;
             case FingerResult.SwipeRight: Slid(-1); break;
             case FingerResult.SwipeUp or FingerResult.SwipeDown or FingerResult.Lifted: Slid(0); break;
         }
     }
+
+#if DESKTOP
+    // The mouse carries the Pokémon it was pressed on for as long as its button is down.
+    private bool _mouseCarries;
+    private float _wheelFrom;
+
+    /// <summary>What a mouse does and a finger doesn't: the right button opens a Pokémon's actions or puts back what is in hand, and a drag moves a Pokémon.</summary>
+    private bool Mouse(SKTouchEventArgs args)
+    {
+        if (args.MouseButton == SKMouseButton.Middle && _scene is not null && _stay is null && _fan is null && _menu is null)
+        {
+            for (var turns = FingerTracker.WheelTurns(_canvas, args, ref _wheelFrom); turns != 0; turns -= Math.Sign(turns)) Turn(Math.Sign(turns));
+            return true;
+        }
+        if (args.DeviceType != SKTouchDeviceType.Mouse || _scene is null || _stay is not null) return false;
+        if (args.MouseButton == SKMouseButton.Right)
+        {
+            args.Handled = true;
+            // On what is no Pokémon, or with something open or in hand, it goes back (MouseBack).
+            if (args.ActionType == SKTouchAction.Pressed && _fan is null && _menu is null && !_groupHeld && _viewModel.CarrySource is null
+                && PressedAt(args.Location).Hit is { Kind: "slot" or "team" } on)
+            {
+                MouseBack.Taken = true;
+                PointAt(on.Kind == "team", on.Index);
+                OnPadButton(PadButton.X);
+            }
+            return true;
+        }
+        if (!_mouseCarries) return false;
+        args.Handled = true;
+        var over = PressedAt(args.Location).Hit is { Kind: "slot" or "team" } hit ? hit : (DialHit?)null;
+        if (args.ActionType == SKTouchAction.Moved)
+        {
+            if (over is { } at && (at.Kind == "team") is var team && (team != OnTeam || _viewModel.SelectedSlot != at.Index)) PointAt(team, at.Index);
+        }
+        else if (args.ActionType is SKTouchAction.Released or SKTouchAction.Cancelled)
+        {
+            _mouseCarries = false;
+            _finger.Drop();
+            if (_viewModel.CarrySource is null) return true;
+            if (over is { } down && args.ActionType == SKTouchAction.Released) TapSlot(down.Kind == "team", down.Index);
+            else OnPadButton(PadButton.B);
+        }
+        return true;
+    }
+
+    private bool MousePicksUp()
+    {
+        if (_viewModel.SelectMode || _groupHeld || _viewModel.CarrySource is not null || _pressed.Hit is not { Kind: "slot" or "team" } on) return false;
+        PointAt(on.Kind == "team", on.Index);
+        if (_viewModel.VisibleSlots is var slots && (on.Index >= slots.Count || slots[on.Index].Species is null)) return false;
+        _viewModel.BeginCarry();
+        return _mouseCarries = _viewModel.CarrySource is not null;
+    }
+#endif
 
     private void Land()
     {

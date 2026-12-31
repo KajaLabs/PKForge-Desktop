@@ -35,7 +35,11 @@ public static class MauiProgram
             }
             catch (Exception) { return null; } // a missing frame draws nothing
         };
+#if DESKTOP
+        builder.UseMauiApp<App>().UseAvaloniaApp().UseAvaloniaSkiaSharp()
+#else
         builder.UseMauiApp<App>().UseSkiaSharp()
+#endif
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("MPLUSRounded1c-Regular.ttf", "Rounded");
@@ -141,6 +145,15 @@ public static class MauiProgram
         builder.Services.AddSingleton<IFolderPicker, AndroidFolderPicker>();
         builder.Services.AddSingleton<IFolderFileAccess, AndroidFolderFileAccess>();
         builder.Services.AddSingleton<IEmulatorDetectionService, AndroidEmulatorScanner>();
+#elif DESKTOP
+        builder.Services.AddSingleton<ISaveFileAccess, DesktopFileAccess>();
+        builder.Services.AddSingleton<Platforms.Android.MusicPlayer>();
+        builder.Services.AddSingleton<IMusicPlayer>(sp => sp.GetRequiredService<Platforms.Android.MusicPlayer>());
+        builder.Services.AddSingleton<IDocumentPicker, DesktopDocumentPicker>();
+        builder.Services.AddSingleton<ISecondaryDisplayHost, DesktopSecondScreen>();
+        builder.Services.AddSingleton<IFolderPicker, DesktopFolderPicker>();
+        builder.Services.AddSingleton<IFolderFileAccess, DesktopFolderAccess>();
+        builder.Services.AddSingleton<IEmulatorDetectionService, DesktopEmulatorScanner>();
 #endif
         builder.Services.AddSingleton<IWatchedRootStore, PreferencesWatchedRootStore>();
         builder.Services.AddSingleton<BoxBrowserViewModel>();

@@ -11,7 +11,11 @@ internal static class AppPackage
     /// <summary>The asset as a file. Reads storage: not for a paint.</summary>
     /// <param name="again">Copies it once more: the copy could not be read.</param>
     public static string PathOf(string asset, bool again = false) =>
+#if DESKTOP
+        Path.Combine(DesktopPaths.Assets, asset); // files already
+#else
         Files.Value.Get(Path.GetFileName(asset), () => FileSystem.OpenAppPackageFileAsync(asset).GetAwaiter().GetResult(), again);
+#endif
 
     // When the app was last installed rather than its version: a build can be installed over one of the same number.
     private static string Install()
@@ -26,7 +30,11 @@ internal static class AppPackage
 
     private static long LastInstalled()
     {
+#if DESKTOP
+        return 0;
+#else
         var context = Platform.AppContext;
         return context.PackageManager!.GetPackageInfo(context.PackageName!, 0)?.LastUpdateTime ?? 0;
+#endif
     }
 }

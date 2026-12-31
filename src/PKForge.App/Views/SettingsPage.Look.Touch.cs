@@ -19,12 +19,18 @@ internal sealed partial class SettingsPage
     private static readonly StoragePaint.WallpaperStyle[] Backgrounds =
         [StoragePaint.WallpaperStyle.Original, StoragePaint.WallpaperStyle.Duotone, StoragePaint.WallpaperStyle.Horizon, StoragePaint.WallpaperStyle.Veiled, StoragePaint.WallpaperStyle.Blue];
 
+#if DESKTOP
+    private const string SecondName = "Second window", SecondTells = "The lower screen";
+#else
+    private const string SecondName = "Second screen", SecondTells = "Off frees it for apps";
+#endif
+
     private void Look(LeanSheet s)
     {
         var (a, t) = (s.A, DialTone.Current);
         const float v = X + 158, tall = 44;
         s.Row(X, 6, 68, "How do you play?", "emu_linkboy");
-        s.Values(v - 20, s.Out, 7, 67, ["Handheld", "Phone or tablet"], 1, _ => End((SettingsDeed.Handheld, null)), 24);
+        s.Values(v - 20, s.Out, 7, 67, [PlayStyleScreen.NameOf(PlayStyle.Handheld), PlayStyleScreen.NameOf(PlayStyle.Touch)], 1, _ => End((SettingsDeed.Handheld, null)), 24);
 
         s.Row(X, 72, 72 + tall, "Color scheme", "px_palette", ColorTheme.Current.Name);
         Schemes(s, v, 73, 71 + tall);
@@ -38,7 +44,7 @@ internal sealed partial class SettingsPage
         var second = _home.HasSecondScreen;
         s.Values(v, second ? v + 176 : s.Out, Y(2) + 1, Y(2) + tall - 1, ["Pixel", "Smooth"], PixelLookSetting.On ? 0 : 1, i => Set(() => Style(i == 0)));
         if (second)
-            s.Act(v + 179, s.Out, Y(2) + 1, Y(2) + tall - 1, "px_compact", "Second screen", Do(SettingsDeed.SecondScreen), "Off frees it for apps", on: !SecondScreenMode.UserOff);
+            s.Act(v + 179, s.Out, Y(2) + 1, Y(2) + tall - 1, "px_compact", SecondName, Do(SettingsDeed.SecondScreen), SecondTells, on: !SecondScreenMode.UserOff);
 
         s.Row(X, Y(3), Y(3) + tall, "Animations", "gi_play");
         MotionLevel[] levels = [MotionLevel.Full, MotionLevel.Reduced, MotionLevel.Off];

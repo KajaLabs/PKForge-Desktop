@@ -1658,7 +1658,7 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         if (!_groupHeld) return;
         if (_viewModel.BoxIndex < 0)
         {
-            _viewModel.Status = TouchMode.On ? "Move them into your party one at a time." : "A group can't be set down in the party. Turn to a box with L/R.";
+            _viewModel.Status = TouchMode.On ? "Move them into your party one at a time." : $"A group can't be set down in the party. Turn to a box with {PadNames.Of("L")}/{PadNames.Of("R")}.";
             return;
         }
         // The whole party may leave when someone takes a place in it.

@@ -66,6 +66,10 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
         // The camera fits any size at a whole-number scale, so the map takes all the room left.
         _canvas.Touch += (_, e) =>
         {
+#if DESKTOP
+            // Back (MouseBack).
+            if (e.MouseButton == SKMouseButton.Right) return;
+#endif
             e.Handled = true;
             // The first touch on a sleeping park only wakes it.
             if (e.ActionType == SKTouchAction.Pressed && WakeUp()) { _swallowTouch = true; return; }

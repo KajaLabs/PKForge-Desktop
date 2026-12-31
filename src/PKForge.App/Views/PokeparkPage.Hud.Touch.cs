@@ -35,8 +35,20 @@ public sealed partial class PokeparkPage
     private bool CameraFree => _mode is ParkMode.Explore or ParkMode.Photo or ParkMode.Carry;
     private bool Listing => _mode is ParkMode.About or ParkMode.Games or ParkMode.Window || _mode == ParkMode.Park && _page is not null;
 
+#if DESKTOP
+    private float _wheelFrom;
+#endif
+
     private void OnTouch(SKTouchEventArgs e)
     {
+#if DESKTOP
+        // The wheel zooms where it isn't over a list.
+        if (e.MouseButton == SKMouseButton.Middle && (CameraFree || _mode == ParkMode.Watch))
+        {
+            if (FingerTracker.WheelTurns(FingerTracker.Slop(), e, ref _wheelFrom) is not 0 and var turns) _scene.Viewport.Zoom(-Math.Sign(turns));
+            return;
+        }
+#endif
         if (_thumbs) { OnThumb(e); return; }
         var now = Clock;
         var viewport = _scene.Viewport;

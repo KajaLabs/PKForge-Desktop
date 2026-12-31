@@ -294,7 +294,11 @@ internal static class PromptCard
         foreach (var (glyph, label) in keys)
         {
             var dest = SKRect.Create(x, mid - key / 2, key, key);
+#if DESKTOP
+            if (glyph == Dpad && !KeyPrompts.Keyboard) Cross(c, dest);
+#else
             if (glyph == Dpad) Cross(c, dest);
+#endif
             else Kit.PaintKey(c, glyph, dest);
             MenuPaint.Shadowed(c, label, x + key + gap, SummaryInk.Center(mid, size), size, Pksm.Ink);
             var width = key + gap + SummaryInk.Width(label, size);

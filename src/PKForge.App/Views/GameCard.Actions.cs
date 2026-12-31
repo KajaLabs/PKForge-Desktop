@@ -61,7 +61,11 @@ internal sealed partial class GameCard
     private static string EmulatorOf(SaveContainer container) => container switch
     {
         SaveContainer.RetroArch => "RetroArch",
+#if DESKTOP
+        SaveContainer.DeSmuME => "DeSmuME",
+#else
         SaveContainer.DeSmuME => "DraStic, DeSmuME",
+#endif
         _ => "mGBA, melonDS",
     };
 

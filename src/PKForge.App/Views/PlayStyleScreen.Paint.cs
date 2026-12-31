@@ -14,7 +14,13 @@ internal sealed partial class PlayStyleScreen
     private PlayStylePage.Places? _at;
     private PlayStylePage? _show;
 
+#if DESKTOP
+    internal static string NameOf(PlayStyle half) => half == PlayStyle.Handheld ? "Computer" : "Touchscreen";
+    internal const string ButtonsLine = "Keys, mouse, pad";
+#else
     internal static string NameOf(PlayStyle half) => half == PlayStyle.Handheld ? "Handheld" : "Phone or tablet";
+    internal const string ButtonsLine = "With buttons";
+#endif
 
     /// <summary>The half under a touch; the question itself is neither.</summary>
     private PlayStyle? HalfAt(SKPoint device)
@@ -50,7 +56,7 @@ internal sealed partial class PlayStyleScreen
         c.Save();
         page.Enter(c);
         var art = new ChipArt(c, page);
-        Choice(art, at, PlayStyle.Handheld, "With buttons", lit);
+        Choice(art, at, PlayStyle.Handheld, ButtonsLine, lit);
         Choice(art, at, PlayStyle.Touch, "With touch", lit);
         c.Restore();
     }

@@ -358,7 +358,7 @@ public sealed partial class PokeparkPage
             case ParkMode.Explore:
                 switch (button)
                 {
-                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? "In a box or the Bank, press X on a Pokémon and send it to the Poképark. Or press + here and invite one." : "Nobody is here.", "Normal"); break;
+                    case PadButton.A: if (Subject() is { } who && _scene.Life[who] is not null) Open(who); else Speak(null, _scene.Residents.Count == 0 && _thumbs ? "The park is empty. Invite a Pokémon." : _scene.Residents.Count == 0 ? $"In a box or the Bank, press {PadNames.Of("X")} on a Pokémon and send it to the Poképark. Or press {PadNames.Of("+")} here and invite one." : "Nobody is here.", "Normal"); break;
                     case PadButton.B: _ = Navigation.PopAsync(); break;
                     case PadButton.L or PadButton.R: FlyToPlace(button == PadButton.R ? 1 : -1); break;
                     case PadButton.Left or PadButton.Right: StepAim(button == PadButton.Right ? 1 : -1); break;
@@ -661,9 +661,15 @@ public sealed partial class PokeparkPage
         DrawDoings(told ?? (hand is null ? [] : [hand.Resident.Id]));
         if (hand is not null) Tag(hand, true, Math.Clamp((HandStays - (Clock - _handAt)) / 300f, 0, 1));
         if (_scene.Residents.Count == 0 && _words is null)
-            _pen.Air(_pen.MidX, _pen.MidY, "Press + and invite a Pokémon.", align: SKTextAlign.Center);
+            _pen.Air(_pen.MidX, _pen.MidY, $"Press {PadNames.Of("+")} and invite a Pokémon.", align: SKTextAlign.Center);
         if (_called is { } call && _pen.Now - call.At < 1100) GroundMark(call.At0, true);
-        Keys(false, K(KeyA, "Open", PadButton.A), K(KeyY, "Hand out", PadButton.Y), K(KeyX, NoteLive ? "Go see" : "Photo", PadButton.X), K(KeyPlus, "Park", PadButton.Start));
+#if DESKTOP
+        // A mouse has nothing else to press there.
+        const bool stay = true;
+#else
+        const bool stay = false;
+#endif
+        Keys(stay, K(KeyA, "Open", PadButton.A), K(KeyY, "Hand out", PadButton.Y), K(KeyX, NoteLive ? "Go see" : "Photo", PadButton.X), K(KeyPlus, "Park", PadButton.Start));
     }
 
     private void DrawTitle()

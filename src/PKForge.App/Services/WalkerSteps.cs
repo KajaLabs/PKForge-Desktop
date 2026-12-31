@@ -147,6 +147,27 @@ public static class WalkerSteps
             if (listener is not null) manager?.UnregisterListener(listener);
         }
     }
+#elif DESKTOP
+    // A computer is carried nowhere: the partner walks while PKForge is open, at a person's pace.
+    private const double StepsPerSecond = 1.6;
+    private const string StepsKey = "walker.desktop-steps";
+    private static readonly System.Diagnostics.Stopwatch Open = System.Diagnostics.Stopwatch.StartNew();
+    private static readonly long Before = Preferences.Default.Get(StepsKey, 0L);
+
+    public static bool HasSensor => true;
+    public static long? Boot => 1;
+    public static bool IsAllowed => true;
+    public static Task<bool> RequestAsync() => Task.FromResult(true);
+
+    public static Task<long?> ReadAsync(TimeSpan timeout)
+    {
+        var steps = Before + (long)(Open.Elapsed.TotalSeconds * StepsPerSecond);
+        Preferences.Default.Set(StepsKey, steps);
+        return Task.FromResult<long?>(steps);
+    }
+
+    public static IDisposable Hold() => new Nothing();
+    private sealed class Nothing : IDisposable { public void Dispose() { } }
 #else
     public static bool HasSensor => false;
     public static long? Boot => null;

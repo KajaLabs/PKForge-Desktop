@@ -153,7 +153,7 @@ internal static class CompareFlow
     public const string Choice = "Compare";
 
     private const string Cancelled = "Compare canceled.";
-    private static string ChooseAnother => TouchMode.On ? "Now choose the other." : "Choose Compare on another Pokémon, or B to cancel.";
+    private static string ChooseAnother => TouchMode.On ? "Now choose the other." : $"Choose Compare on another Pokémon, or {PadNames.Of("B")} to cancel.";
 
     private static readonly CompareTray Tray = new();
     // Two presses must not read at the same time: the tray is one for the whole app.

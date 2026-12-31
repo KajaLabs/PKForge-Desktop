@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    PKForge for Windows, macOS and Linux. It compiles the app's own pages, view models and services
+    (../PKForge.App) unchanged and draws them through the Avalonia backend for MAUI; only what talks to
+    Android has a desktop counterpart, in this folder. DESKTOP marks the few places the shared files differ.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PKForge</AssemblyName>
+    <RootNamespace>PKForge.App</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);DESKTOP</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- PKForge's own version; a second desktop release of the same one adds a number: 3.3.2.1. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../PKForge.App/PKForge.App.csproj')), '(?&lt;=&lt;ApplicationDisplayVersion&gt;)[0-9.]+'))</Version>
+    <Version Condition="'$(DesktopRevision)' != ''">$(Version).$(DesktopRevision)</Version>
+    <ApplicationIcon Condition="Exists('pkforge.ico')">pkforge.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS0618;NU1608</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Maui" />
+    <Using Include="Microsoft.Maui.Accessibility" />
+    <Using Include="Microsoft.Maui.ApplicationModel" />
+    <Using Include="Microsoft.Maui.ApplicationModel.Communication" />
+    <Using Include="Microsoft.Maui.ApplicationModel.DataTransfer" />
+    <Using Include="Microsoft.Maui.Controls" />
+    <Using Include="Microsoft.Maui.Controls.Hosting" />
+    <Using Include="Microsoft.Maui.Devices" />
+    <Using Include="Microsoft.Maui.Dispatching" />
+    <Using Include="Microsoft.Maui.Graphics" />
+    <Using Include="Microsoft.Maui.Hosting" />
+    <Using Include="Microsoft.Maui.Media" />
+    <Using Include="Microsoft.Maui.Networking" />
+    <Using Include="Microsoft.Maui.Storage" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.40" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="3.119.4" />
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1217.0" />
+    <PackageReference Include="ppy.SDL3_mixer-CS" Version="2026.1217.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PKForge.Domain/PKForge.Domain.csproj" />
+    <ProjectReference Include="../PKForge.Chrome/PKForge.Chrome.csproj" />
+    <ProjectReference Include="../PKForge.Engine/PKForge.Engine.csproj" />
+    <ProjectReference Include="../PKForge.Infrastructure/PKForge.Infrastructure.csproj" />
+    <ProjectReference Include="../../external/Avalonia.Controls.Maui/src/Avalonia.Controls.Maui/Avalonia.Controls.Maui.csproj" />
+    <ProjectReference Include="../../external/Avalonia.Controls.Maui/src/Avalonia.Controls.Maui.SkiaSharp.Views/Avalonia.Controls.Maui.SkiaSharp.Views.csproj" />
+    <ProjectReference Include="../../external/Avalonia.Controls.Maui/src/Avalonia.Controls.Maui.Essentials/Avalonia.Controls.Maui.Essentials.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../PKForge.App/**/*.cs" LinkBase="App"
+             Exclude="../PKForge.App/obj/**;../PKForge.App/bin/**;../PKForge.App/Platforms/**;../PKForge.App/Services/VsyncLoop.cs;../PKForge.App/Services/InstalledEmulators.cs" />
+    <Compile Include="../PKForge.App/Platforms/Android/MusicPlayer.cs" Link="App/Platforms/MusicPlayer.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Where the backend looks for the fonts MAUI's own controls use. -->
+    <AvaloniaResource Include="../PKForge.App/Resources/Fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Packaging/pkforge.png" Link="Assets/pkforge.png" />
+  </ItemGroup>
+  <Import Project="Assets.targets" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="PKForge.Desktop.Tests" />
+    <!-- Where this copy looks for updates, as OWNER/NAME on GitHub. -->
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" Condition="'$(UpdateRepository)' != ''" />
+  </ItemGroup>
+</Project>

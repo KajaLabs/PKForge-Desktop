@@ -103,11 +103,17 @@ public sealed partial class BankPage
         if (TouchMode.On) { TouchBank(args); return; }
         // Something opened over the page while the finger was down: that touch is over.
         if (IPlatformApplication.Current?.Services.GetService<GamepadRouter>()?.IsTop(this) == false) { StandStill(); return; }
+#if DESKTOP
+        if (Mouse(args)) return;
+#endif
         var result = _finger.Handle(_canvas, args);
         if (args.ActionType == SKTouchAction.Pressed && args.Id == 0) Land(args.Location);
         switch (result)
         {
             case FingerResult.None: return;
+#if DESKTOP
+            case FingerResult.Drag when args.DeviceType == SKTouchDeviceType.Mouse && !_pulling && !_caught && MousePicksUp(): return;
+#endif
             case FingerResult.Drag:
                 if (_menu is not null) return;
                 if (!_pulling)
@@ -129,6 +135,70 @@ public sealed partial class BankPage
         if (!_slide.Easing) _slide.Settle();
         (_caught, _pulling) = (false, false);
     }
+
+#if DESKTOP
+    // The mouse carries what it was pressed on for as long as its button is down.
+    private bool _mouseCarries;
+    private float _wheelFrom;
+
+    private int SlotAt(SKPoint at) => _chip.HitAt(at) is null && _chip.Page is { } page ? page.SlotAt(page.ToArt(at)) : -1;
+
+    private void Select(int slot)
+    {
+        if (_zone == BankZone.Box && _selectedSlot == slot) return;
+        (_zone, _selectedSlot) = (BankZone.Box, slot);
+        UpdatePreview();
+        UpdateStatus();
+        RepaintGrid();
+    }
+
+    /// <summary>What a mouse does and a finger doesn't: the right button opens a Pokémon's actions or puts back what is in hand, and a drag moves a Pokémon.</summary>
+    private bool Mouse(SKTouchEventArgs args)
+    {
+        if (args.MouseButton == SKMouseButton.Middle && _menu is null)
+        {
+            for (var turns = FingerTracker.WheelTurns(_canvas, args, ref _wheelFrom); turns != 0; turns -= Math.Sign(turns)) TurnBox(Math.Sign(turns));
+            return true;
+        }
+        if (args.DeviceType != SKTouchDeviceType.Mouse) return false;
+        if (args.MouseButton == SKMouseButton.Right)
+        {
+            args.Handled = true;
+            // On what is no Pokémon, or with something open or in hand, it goes back (MouseBack).
+            if (args.ActionType == SKTouchAction.Pressed && _menu is null && _hand.Count == 0 && SlotAt(args.Location) is >= 0 and var slot)
+            {
+                MouseBack.Taken = true;
+                if (EntryAt(slot) is null) return true;
+                Select(slot);
+                OnPadButton(PadButton.X);
+            }
+            return true;
+        }
+        if (!_mouseCarries) return false;
+        var over = SlotAt(args.Location);
+        if (args.ActionType == SKTouchAction.Moved)
+        {
+            if (over >= 0) Select(over);
+        }
+        else if (args.ActionType is SKTouchAction.Released or SKTouchAction.Cancelled)
+        {
+            _mouseCarries = false;
+            _finger.Drop();
+            if (_hand.Count == 0) return true;
+            if (over >= 0 && args.ActionType == SKTouchAction.Released) TapAt(args.Location);
+            else OnPadButton(PadButton.B);
+        }
+        return true;
+    }
+
+    private bool MousePicksUp()
+    {
+        if (_menu is not null || _selecting || _hand.Count > 0 || SlotAt(_finger.Start) is not (>= 0 and var slot) || EntryAt(slot) is null) return false;
+        Select(slot);
+        ConfirmAsync().Observe("bank", ReportError);
+        return _mouseCarries = _hand.Count > 0;
+    }
+#endif
 
     private void Land(SKPoint at)
     {

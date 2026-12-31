@@ -163,7 +163,7 @@ public static class AppLog
 #if ANDROID
         return $"PKForge {AppInfo.Current.VersionString} ({AppInfo.Current.BuildString}) · {Android.OS.Build.Manufacturer} {Android.OS.Build.Model} · Android {Android.OS.Build.VERSION.Release} (API {(int)Android.OS.Build.VERSION.SdkInt})";
 #else
-        return $"PKForge {AppInfo.Current.VersionString}";
+        return $"PKForge {AppInfo.Current.VersionString} · {System.Runtime.InteropServices.RuntimeInformation.OSDescription} ({System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture})";
 #endif
     }
 

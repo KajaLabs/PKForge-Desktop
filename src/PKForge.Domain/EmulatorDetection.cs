@@ -31,6 +31,26 @@ public enum EmulatorKind
     /// folder is in Android/data, out of reach; since 0.2.1 the player can pick one for every game on shared storage.
     /// </summary>
     PeanutsNative = 14,
+
+    // PKForge Desktop's own. Far from the Android numbers, so a new emulator there never meets one of these.
+    /// <summary>mGBA: .sav battery saves beside the games, or in the folder set in its options.</summary>
+    Mgba = 1000,
+    /// <summary>DeSmuME: .dsv saves in its Battery folder.</summary>
+    DeSmuME = 1001,
+    /// <summary>Ryujinx and its forks: bis/user/save/&lt;number&gt;/0/main.</summary>
+    Ryujinx = 1002,
+    /// <summary>Any other folder with battery saves in it: another emulator's, a flash cart's, a synced one.</summary>
+    SaveFolder = 1003,
+    // Forks and predecessors, with the same folders as Eden and Azahar.
+    Citron = 1004,
+    Suyu = 1005,
+    Yuzu = 1006,
+    Citra = 1007,
+    Lime3DS = 1008,
+    // Game Boy family, linked by the folder of their battery saves.
+    VbaM = 1009,
+    SameBoy = 1010,
+    BizHawk = 1011,
 }
 
 /// <summary>A persistable SAF folder grant, opaque to the domain layer.</summary>

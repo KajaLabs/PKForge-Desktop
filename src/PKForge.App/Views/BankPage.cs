@@ -746,7 +746,7 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
     {
         var entry = EntryAt(_selectedSlot);
         _quietStatus = entry is null
-            ? $"Box {_boxIndex + 1:00} slot {_selectedSlot + 1:00} empty" + (HardcoreMode.IsOn ? $" · {HardcoreMode.Marker}" : TouchMode.On ? "" : " · A adds")
+            ? $"Box {_boxIndex + 1:00} slot {_selectedSlot + 1:00} empty" + (HardcoreMode.IsOn ? $" · {HardcoreMode.Marker}" : TouchMode.On ? "" : $" · {PadNames.Of("A")} adds")
             : TouchMode.On ? Describe(entry) : $"{Describe(entry)} · Y mark · X actions";
         _boxViewModel.Status = _quietStatus;
     }
@@ -1091,7 +1091,9 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         if (copies) file.Add(new("Duplicate", "Duplicate", Note: "Into the first free slot."));
         file.Add(new("Export .pk file", "Export .pk", Note: "Shares the file."));
         file.Add(new("Save .pk file to a folder", "To folder", Note: "Saves its .pk file."));
+#if !DESKTOP
         file.Add(new("Set as widget partner", "Widget", Note: "Your partner on the home screen."));
+#endif
         var columns = new List<ChipColumn> { new("Pokémon", see), new("Send", send), new("Keep", file) };
         if (!held)
             columns.Add(new("Let go", [new("Release from bank", "Release", Note: "Can't be undone."), new("Release to the Wilds", "To Wilds", Note: "It may visit your Poképark.")]));

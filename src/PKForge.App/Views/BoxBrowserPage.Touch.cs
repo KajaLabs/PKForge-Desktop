@@ -421,7 +421,9 @@ public sealed partial class BoxBrowserPage : ISystemBackHandler
                 Can(SaveAction.EditMon, new("Make mine", "renameot", "Make mine")),
                 new(place is not null && HasLock(place) ? "Unlock" : "Lock", "art_lock", "Lock / Unlock release"),
                 new("Export", "art_export", Page: "export"),
+#if !DESKTOP
                 new("Widget", "px_compact", "Set as widget partner"),
+#endif
                 visiting ? new("Call back", "art_park", "Retrieve from Poképark") : null,
                 new("Release", "art_release", Page: "release", Bad: true)));
         }

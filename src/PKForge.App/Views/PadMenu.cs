@@ -199,12 +199,18 @@ public sealed partial class PadMenu : IPadHandler, IPadSounds
         foreach (var (index, rect) in hits.Lines)
         {
             if (!rect.Contains(at)) continue;
+#if DESKTOP
+            // A mouse points well enough to choose at once.
+            Highlight(index);
+            Choose();
+#else
             if (index == _index) Choose();
             else
             {
                 Highlight(index);
                 MenuSounds.Play(MenuSound.Cursor);
             }
+#endif
             return;
         }
     }

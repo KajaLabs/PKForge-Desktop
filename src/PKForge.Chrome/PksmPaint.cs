@@ -275,6 +275,12 @@ public static class PksmPaint
         c.DrawOvalPx(new SKRect(ball.MidX - 3, ball.MidY - 3, ball.MidX + 3, ball.MidY + 3), p);
     }
 
+    /// <summary>What a button is called in the hint bar: a computer's keyboard has names of its own.</summary>
+    public static Func<string, string>? KeyName { get; set; }
+
+    private static IEnumerable<(string Key, string Label)> Named(IReadOnlyList<(string Key, string Label)> prompts) =>
+        KeyName is { } name ? prompts.Select(p => (name(p.Key), p.Label)) : prompts;
+
     /// <summary>
     /// Where each prompt of <see cref="HintBar"/> sits (key disc and label, full bar height),
     /// laid out exactly as it is drawn, so a canvas can make its hint bar tappable.
@@ -282,11 +288,11 @@ public static class PksmPaint
     public static IReadOnlyList<SKRect> HintBarHitRects(SKRect bar, IReadOnlyList<(string Key, string Label)> prompts, SKFont font)
     {
         var total = 0f;
-        foreach (var (key, label) in prompts)
+        foreach (var (key, label) in Named(prompts))
             total += Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f) + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
         var x = bar.MidX - (total - font.Size * 1.4f) / 2;
         var rects = new List<SKRect>(prompts.Count);
-        foreach (var (key, label) in prompts)
+        foreach (var (key, label) in Named(prompts))
         {
             var kw = Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f);
             var width = kw + 8 + font.MeasureFallback(label);
@@ -302,11 +308,11 @@ public static class PksmPaint
     {
         Panel(c, SKRect.Inflate(bar, -3, -3));
         var total = 0f;
-        foreach (var (key, label) in prompts)
+        foreach (var (key, label) in Named(prompts))
             total += Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f) + 8 + font.MeasureFallback(label) + font.Size * 1.4f;
         var x = bar.MidX - (total - font.Size * 1.4f) / 2;
         using var disc = Paint(Pksm.LogoCyan);
-        foreach (var (key, label) in prompts)
+        foreach (var (key, label) in Named(prompts))
         {
             var kw = Math.Max(font.Size * 1.3f, font.MeasureFallback(key) + font.Size * 0.9f);
             var pill = new SKRect(x, bar.MidY - font.Size * 0.62f, x + kw, bar.MidY + font.Size * 0.62f);

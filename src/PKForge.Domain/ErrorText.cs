@@ -11,7 +11,7 @@ namespace PKForge.Domain;
 public static partial class ErrorText
 {
     public const string Unexpected = "Something went wrong. Try again. If it keeps happening, share the logs from Settings, under Help.";
-    public const string NoAccess = "Android no longer lets PKForge open this file. Link its folder again from Home.";
+    public const string NoAccess = "PKForge can no longer open this file. Link its folder again from Home.";
     public const string Missing = "The file is gone: it was moved, renamed or deleted. Rescan your games in Settings.";
     public const string Storage = "The file couldn't be read or written. Check the storage, then try again.";
 
@@ -61,6 +61,6 @@ public static partial class ErrorText
     private static partial Regex TypeName();
 
     // content://…, /storage/…, /data/…, C:\… — a location the player never needs to read.
-    [GeneratedRegex(@"(content://\S+|(?<![\w.])/(storage|sdcard|data|mnt|tmp|Users)/\S+|[A-Za-z]:\\\S+)")]
+    [GeneratedRegex(@"(content://\S+|(?<![\w.])/(storage|sdcard|data|mnt|tmp|Users|home|media|run)/\S+|[A-Za-z]:\\\S+)")]
     private static partial Regex PathLike();
 }

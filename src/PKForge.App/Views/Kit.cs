@@ -204,17 +204,26 @@ public static class Kit
     /// <summary>The drawn keys of a footer glyph, side by side for a pair ("◀▶", "▲▼"); empty when one has no art.</summary>
     private static SKImage[] KeysOf(string glyph)
     {
-        if (KeyArt.TryGetValue(glyph, out var art)) return KeyImage(art) is { } image ? [image] : [];
-        var keys = glyph.Select(ch => ch is '▲' or '▼' or '◀' or '▶' or '↑' or '↓' ? KeyImage(KeyArt[ch.ToString()]) : null).ToArray();
+        if (ArtOf(glyph) is { } image) return [image];
+        var keys = glyph.Select(ch => ch is '▲' or '▼' or '◀' or '▶' or '↑' or '↓' ? ArtOf(ch.ToString()) : null).ToArray();
         return keys.Any(k => k is null) ? [] : [.. keys.OfType<SKImage>()];
     }
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SKImage?> KeyImages = new(StringComparer.Ordinal);
 
+    /// <summary>The picture of a pad key; on a computer, of the keyboard's key while the player is on it.</summary>
+    private static SKImage? ArtOf(string glyph)
+    {
+#if DESKTOP
+        if (KeyPrompts.Keyboard && KeyPrompts.Art(glyph) is { } cap) return cap;
+#endif
+        return KeyArt.TryGetValue(glyph, out var art) ? KeyImage(art) : null;
+    }
+
     /// <summary>A pad key's art in a canvas, tinted like the footer keys, for keys shown in a painted panel.</summary>
     internal static void PaintKey(SKCanvas c, string glyph, SKRect dest, SKColor? color = null)
     {
-        if (!KeyArt.TryGetValue(glyph, out var art) || KeyImage(art) is not { } image) return;
+        if (ArtOf(glyph) is not { } image) return;
         using var tint = new SKPaint { ColorFilter = SKColorFilter.CreateBlendMode(color ?? UiTokens.BagCyanEdge.ToSKColor(), SKBlendMode.SrcIn) };
         c.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None), tint);
     }
@@ -254,6 +263,7 @@ public static class Kit
             {
                 var c = args.Surface.Canvas;
                 c.Clear(SKColors.Transparent);
+                if (KeysOf(glyph) is { } now && now.Length == images.Length) images = now;
                 using var tint = new SKPaint { ColorFilter = SKColorFilter.CreateBlendMode(UiTokens.BagCyanEdge.ToSKColor(), SKBlendMode.SrcIn) };
                 // A pair stands apart by the 6 of its width request, so the two crosses never touch.
                 var gap = args.Info.Width * 6f / (22 * images.Length + 6 * (images.Length - 1)) * (images.Length > 1 ? 1 : 0);

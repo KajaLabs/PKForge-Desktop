@@ -19,6 +19,71 @@ internal sealed class AddGamesPage : TouchOverlay
     private const string Saves = "The one with your saves, not save states";
 
     private static readonly Emulator RetroArch = new("RetroArch", "retroarch", Saves);
+#if DESKTOP
+    private static readonly Emulator Afterplay = new("", "file", ""); // An Android app: never offered here.
+    private const string NoStates = "Save states don't work.";
+    private static readonly Emulator Mgba = new("mGBA", "platform-gba", "The one with your games", "Its .sav files are next to your games, unless you set a save folder in mGBA. " + NoStates);
+    private static readonly Emulator Vbam = new("VBA-M", "platform-gb", "The one with your .sav files", "They're next to your games, unless you set a battery folder in VBA-M. " + NoStates);
+    private static readonly Emulator BizHawk = new("BizHawk", "platform-gba", "The SaveRAM folder of the console", "BizHawk's folder has one for each console. Saves are .SaveRAM files. " + NoStates);
+    private static readonly Emulator Other = new("Other emulator", "storage", "Any with .sav, .srm or .dsv files", "Flash cart and synced folders work too. " + NoStates);
+
+    internal static readonly (string Icon, string Name, Emulator[] Emulators)[] Consoles =
+    [
+        ("platform-gb", "Game Boy / Game Boy Color",
+        [
+            RetroArch, Mgba, Vbam, BizHawk,
+            new("SameBoy", "platform-gb", "The one with your games", "Its .sav files are next to your games. " + NoStates),
+            Other,
+        ]),
+        ("platform-gba", "Game Boy Advance", [RetroArch, Mgba, Vbam, BizHawk, Other]),
+        ("platform-ds", "Nintendo DS",
+        [
+            new("melonDS", "melonds", "The one with your .sav files, not save states", "They're next to your games, unless you set a save folder in melonDS."),
+            new("DeSmuME", "platform-ds", "Its Battery folder", "Saves are .dsv files; save states don't work."),
+            RetroArch, BizHawk, Other,
+        ]),
+        ("platform-gc", "GameCube / Wii",
+        [
+            new("Dolphin", "dolphin", "Dolphin's folder: GC and Wii are in it", "In Dolphin: File, Open User Folder. For a .raw memory card, first export the game as GCI in the Memory Card Manager. For a Wii's data.bin, use Import Wii Save first."),
+        ]),
+        ("azahar", "Nintendo 3DS",
+        [
+            new("Azahar", "azahar", "Its user folder, with sdmc in it", "In Azahar: File, Open Azahar Folder."),
+            new("Lime3DS", "platform-ds", "Its user folder, with sdmc in it", "In Lime3DS: File, Open Lime3DS Folder."),
+            new("Citra", "platform-ds", "Its user folder, with sdmc in it", "In Citra: File, Open Citra Folder."),
+        ]),
+        ("eden", "Nintendo Switch",
+        [
+            new("Eden", "eden", "Its data folder, with nand in it", "In Eden: File, Open Eden Folder."),
+            new("Ryujinx", "platform-gba", "Its data folder, with bis in it", "In Ryujinx: File, Open Ryujinx Folder. Its forks' folders work too."),
+            new("Citron", "platform-gba", "Its data folder, with nand in it", "In Citron: File, Open Citron Folder."),
+            new("Suyu", "platform-gba", "Its data folder, with nand in it", "In Suyu: File, Open Suyu Folder."),
+            new("yuzu", "platform-gba", "Its data folder, with nand in it", "In yuzu: File, Open yuzu Folder. Sudachi and other forks' folders work too."),
+        ]),
+    ];
+
+    /// <summary>What is linked for a name of the list; those PKForge has no kind for are folders of saves.</summary>
+    internal static EmulatorKind KindOf(string name) => name switch
+    {
+        "RetroArch" => EmulatorKind.RetroArch,
+        "mGBA" => EmulatorKind.Mgba,
+        "melonDS" => EmulatorKind.MelonDS,
+        "DeSmuME" => EmulatorKind.DeSmuME,
+        "Dolphin" => EmulatorKind.Dolphin,
+        "Azahar" => EmulatorKind.Azahar,
+        "Lime3DS" => EmulatorKind.Lime3DS,
+        "Citra" => EmulatorKind.Citra,
+        "Eden" => EmulatorKind.Eden,
+        "Citron" => EmulatorKind.Citron,
+        "Suyu" => EmulatorKind.Suyu,
+        "yuzu" => EmulatorKind.Yuzu,
+        "VBA-M" => EmulatorKind.VbaM,
+        "SameBoy" => EmulatorKind.SameBoy,
+        "BizHawk" => EmulatorKind.BizHawk,
+        "Ryujinx" => EmulatorKind.Ryujinx,
+        _ => EmulatorKind.SaveFolder,
+    };
+#else
     private static readonly Emulator Linkboy = new("Linkboy", "linkboy", Saves);
     private static readonly Emulator PokeDaisy = new("PokeDaisy", "storage", "The save folder you chose in its setup", "It can be RetroArch's or mGBA's folder, if PokeDaisy shares it. Its saves are .sav or .srm files.");
     private static readonly Emulator Afterplay = new("Afterplay", "file", "The game's own save, not a save state", "After editing, import the save back into Afterplay.");
@@ -60,6 +125,7 @@ internal sealed class AddGamesPage : TouchOverlay
             new("Peanuts Native", "storage", "The saves folder you set in Peanuts", "No saves folder yet? In Peanuts, open Settings, Library, Add folder, Saves, and pick an empty folder. It copies every game's save there.", "Peanuts", Ports: true),
         ]),
     ];
+#endif
 
     /// <summary>Which folder of an emulator to choose, to follow a colon, and what else is worth knowing about it.</summary>
     internal static string FolderOf(string name)
@@ -72,7 +138,11 @@ internal sealed class AddGamesPage : TouchOverlay
 
     internal static string FolderOf(EmulatorKind kind) => FolderOf(kind switch
     {
+#if DESKTOP
+        EmulatorKind.SaveFolder => "Other emulator",
+#else
         EmulatorKind.Azahar => "Azahar / Lime3DS",
+#endif
         EmulatorKind.PizzaBoyGba => "Pizza Boy A (GBA)",
         EmulatorKind.PizzaBoyGbc => "Pizza Boy C (GB/GBC)",
         _ => ViewModels.SaveDescriptions.EmulatorName(kind),
@@ -86,12 +156,15 @@ internal sealed class AddGamesPage : TouchOverlay
         EmulatorKind.Linkboy => "linkboy",
         EmulatorKind.Azahar or EmulatorKind.CitraMmj => "azahar",
         EmulatorKind.Eden => "eden",
+        // No logo of theirs comes with PKForge, and another emulator's would be wrong.
+        EmulatorKind.Ryujinx or EmulatorKind.Citron or EmulatorKind.Suyu or EmulatorKind.Yuzu => "platform-gba",
         EmulatorKind.Dolphin => "dolphin",
         EmulatorKind.DraStic => "drastic",
+        EmulatorKind.DeSmuME or EmulatorKind.Citra or EmulatorKind.Lime3DS => "platform-ds",
         EmulatorKind.PizzaBoyGba or EmulatorKind.PizzaBoyGbc => "pizzaboy",
         EmulatorKind.LinkedFile => "file",
-        EmulatorKind.MyBoy => "platform-gba",
-        EmulatorKind.MyOldBoy => "platform-gb",
+        EmulatorKind.MyBoy or EmulatorKind.Mgba or EmulatorKind.BizHawk => "platform-gba",
+        EmulatorKind.MyOldBoy or EmulatorKind.VbaM or EmulatorKind.SameBoy => "platform-gb",
         _ => "storage",
     };
 
@@ -176,7 +249,7 @@ internal sealed class AddGamesPage : TouchOverlay
                 var (word, tall) = TouchArt.Sized(steps[i].Word, s.Width - 10 - At(y) - 34);
                 a.Text(word, At(y) + 34, s.V(y) + 1, t.Rim, tall, shade: t.Shade);
             }
-            var tell = chosen.Ports ? chosen.Note : (chosen.Note + (file ? "" : " If Android hides the folder, export the save and use Single save file.") + " After editing, start the game normally: a save state would undo it.").Trim();
+            var tell = chosen.Ports ? chosen.Note : (chosen.Note + (file || OperatingSystem.IsAndroid() is false ? "" : " If Android hides the folder, export the save and use Single save file.") + " After editing, start the game normally: a save state would undo it.").Trim();
             var top = s.V(201);
             var lines = TouchArt.Words(tell, s.Width - 12 - At(201) - 34, 5);
             for (var i = 0; i < lines.Count; i++) a.Text(lines[i], At(201) + 24, top + i * 14, TouchArt.Soft, shade: t.Shade);

@@ -1,0 +1,10 @@
+<Project>
+  <!-- PKForge Desktop builds this backend for .NET 10, the desktop target only. -->
+  <PropertyGroup>
+    <DotNetTfm>net10.0</DotNetTfm>
+    <SkiaSharpVersion>3.119.4</SkiaSharpVersion>
+    <HarfBuzzSharpVersion>8.3.1.3</HarfBuzzSharpVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1572</NoWarn>
+  </PropertyGroup>
+</Project>

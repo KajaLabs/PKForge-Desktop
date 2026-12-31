@@ -11,7 +11,12 @@ public static class SecondScreenMode
     private const string Key = "second_screen_off";
 
     /// <summary>The player chose "Second screen: OFF" in Settings.</summary>
-    public static bool UserOff => Preferences.Default.Get(Key, false);
+    public static bool UserOff => Preferences.Default.Get(Key,
+#if DESKTOP
+        true); // a second window only once it is asked for
+#else
+        false);
+#endif
 
     public static void SetUserOff(bool off) => Preferences.Default.Set(Key, off);
 
