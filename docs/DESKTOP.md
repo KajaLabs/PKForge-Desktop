@@ -1,29 +1,29 @@
-# PKForge on a computer
+# Desktop guide
 
-PKForge for Windows, macOS and Linux. It is the Android app's own code (pages, pixel art, engines, sounds),
-drawn in a window, with the same features and the same ROM hack support.
+Setup, controls and building for PKForge on Windows, macOS and Linux. For the app itself, see the
+[PKForge wiki](https://github.com/sofianeelhor/PKForge/wiki).
 
-## Start
+## Install
 
-On Windows, run the setup, or unpack the zip anywhere and run `PKForge.exe`. Elsewhere, unpack the archive and run
-`PKForge`. .NET comes with it.
+On Windows, run the setup, or unpack the zip anywhere and run `PKForge.exe`. On macOS, unpack and open `PKForge.app`.
+On Linux, unpack and run `./PKForge`. .NET is included.
 
-- **Windows** (10 or later): the program isn't signed. If SmartScreen stops it: More info, Run anyway. The setup
-  needs no administrator; run a newer one over it to update. Uninstalling keeps your settings, Bank and restore points.
-  If the window stays black, start it with `PKForge.exe --software`: it then draws without the graphics card. Under
-  Wine, use the Linux version instead: Wine's own text drawing can crash this one.
-- **macOS** (14 or later): the app isn't notarized. Before the first start:
-  `xattr -dr com.apple.quarantine PKForge.app`
-- **Linux** (x64, glibc): needs X11 or XWayland, fontconfig, and GTK 3 or a desktop portal for the file dialogs.
+- **Windows** 10 or later. Not signed: click **More info** > **Run anyway**. No admin rights needed. Uninstalling keeps
+  settings, the Bank and restore points.
+  - Black window: run `PKForge.exe --software`
+  - Wine: use the Linux build, this one can crash
+- **macOS** 14 or later. Not notarized: run `xattr -dr com.apple.quarantine PKForge.app` before the first start.
+- **Linux** x64, glibc. Needs X11 or XWayland, fontconfig, and GTK 3 or a desktop portal for the file dialogs.
   `./install.sh` adds it to the applications menu, `./install.sh --remove` takes it out.
 
 Settings, the Bank and restore points are in `%LOCALAPPDATA%\PKForge`, `~/Library/Application Support/PKForge` or
-`~/.local/share/PKForge`. For a portable copy, make a folder named `PKForge-data` next to the program.
+`~/.local/share/PKForge`. For a portable copy on Windows or Linux, make a folder named `PKForge-data` next to the
+program. The `PKFORGE_DATA` environment variable sets any other folder.
 
 ## Emulators
 
-Press A on Home (or Settings, Games and folders) and choose the emulator's folder. The dialog opens in the usual
-place when it exists. Close the game before you edit it.
+Choose **Add** on Home (A on the keyboard, Y on a controller) and pick the emulator's folder. Close the game before
+editing.
 
 | Console | Emulators |
 | --- | --- |
@@ -38,14 +38,15 @@ Any other folder of `.sav`, `.srm` or `.dsv` files works with *Other emulator*, 
 
 ## Controls
 
-There are two layouts. Pick one at the first start, or later in Settings:
+There are two layouts. Pick one at the first start, or later in Settings > Look:
 
 - **Mouse and Keyboard**: every screen has a back arrow and buttons for what you can do.
 - **Controller**: the hints at the bottom of the screen show what each button does.
 
-The mouse, the keyboard and a controller work in both.
+The mouse, the keyboard and a controller work in both. Menu names here are from the Mouse and Keyboard layout. The
+Controller layout has longer ones, like *Look and feel* for *Look*.
 
-| Keyboard | Controller | Usually |
+| Keyboard | Controller | Action |
 | --- | --- | --- |
 | Arrows | D-pad, left stick | Move |
 | Enter, Space, X | A | Choose, grab |
@@ -56,46 +57,38 @@ The mouse, the keyboard and a controller work in both.
 | Tab, F1 | + | Menu |
 | E, right Shift | − | Boxes, search |
 | I J K L | Right stick | Tabs, zoom in the park |
-| C | R3 | |
+| C | R3 | Play the Pokémon's cry |
 | F11, Alt+Enter | | Full screen |
 
-**Mouse:** everything works with the mouse alone.
-
-| Mouse | What it does |
+| Mouse | Action |
 | --- | --- |
 | Click | Choose |
 | Drag a Pokémon | Move it, or swap it with another |
-| Right-click a Pokémon | Its menu |
-| Right-click anywhere else, or the side button | Back; puts back what you hold |
+| Right-click a Pokémon or a game | Its menu, its card |
+| Right-click elsewhere, or side button | Back (not on Home) |
 | Wheel | Turn boxes, scroll lists, zoom in the park |
 
-**Controllers:** Xbox, PlayStation, Nintendo and others known to SDL, plugged in at any time. A is the button
-marked A (✕ on PlayStation).
+Xbox, PlayStation, Nintendo and most other controllers work. A is the button marked A, or ✕ on PlayStation.
 
 ## Updates
 
-PKForge looks for a new version when it starts (Settings, Help and about, Check for update). Installed with the Windows
-setup, it updates itself; the other packages open the download page. Updates come from the repository that built your
-copy. A copy you built yourself doesn't look for any.
+PKForge checks for updates at startup, or from Settings > Help > Check for update. The Windows setup version can update
+itself, the others open the download page. Self-built copies don't check.
 
-The desktop version has its own numbers: a new PKForge adds to the middle one (1.1.0), a change to the desktop version
-to the last (1.0.1). About PKForge and each release say which PKForge it is made from.
+Desktop has its own version numbers. Each release's title says which PKForge version it's based on.
 
-That repository's `desktop` workflow looks for a new PKForge once a day, merges it, runs the tests and publishes the
-packages once the setup has been tried on Windows. The merge is pushed to the branch, and the release's tag is on it. If both changed the same lines it opens an issue instead: run `tools/take-upstream.sh v3.3.3`, settle the
-files it names, commit and push. It also asks when GitHub refuses the merge because PKForge changed its workflows. GitHub pauses the daily run after 60 days without a push; the Actions page turns it on again.
+## Differences from Android
 
-## Different from Android
+- The second screen is a separate window, off by default. Turn it on in Settings > Look.
+- No home-screen widgets
+- The Pokéwalker walks while PKForge is open, since there's no step counter
 
-- The second screen is a window of its own, off until you turn it on in Settings, Look and feel.
-- There are no home-screen widgets.
-- A computer has no step counter: the Pokéwalker walks while PKForge is open.
-
-## Build it
+## Building
 
 With the .NET 10 SDK:
 
 ```sh
+git submodule update --init --recursive
 dotnet run --project src/PKForge.Desktop
 dotnet test tests/PKForge.Desktop.Tests
 tools/package-desktop.sh dist        # win-x64 linux-x64 osx-arm64 osx-x64
@@ -104,5 +97,14 @@ tools/package-desktop.sh dist        # win-x64 linux-x64 osx-arm64 osx-x64
 `src/PKForge.Desktop` compiles `src/PKForge.App` with `DESKTOP` defined and replaces what talks to Android.
 `external/Avalonia.Controls.Maui` is the Avalonia backend for .NET MAUI (MIT) with changes marked `PKForge Desktop`.
 
-PKForge is by [sofianeelhor and contributors](https://github.com/sofianeelhor/PKForge), under the GPLv3, and so is
-this version. The licences of what comes with it are in `assets/licenses`.
+GPLv3, same as [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor and contributors. Third-party licences
+are in the `assets/licenses` folder of each download.
+
+## Releases
+
+The `desktop` workflow checks for a new PKForge release daily, merges it, runs the tests, tries the setup on Windows and
+publishes. If anything fails it opens an issue.
+
+For merge conflicts, or when GitHub refuses the merge because PKForge changed its workflows, run
+`tools/take-upstream.sh <tag>`, fix any listed files, commit and push. GitHub pauses the daily run after 60 days without
+activity. Turn it back on from the Actions page.
