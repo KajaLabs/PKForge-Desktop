@@ -14,13 +14,20 @@ internal static class Program
     public static int Main(string[] args)
     {
         // Two PKForges would write the same Bank and the same settings over each other.
-        using var only = Alone();
-        if (only is null)
+        FileStream only;
+        try { only = Alone(); }
+        catch (IOException error) when (Taken(error))
         {
-            Console.Error.WriteLine("PKForge is already open.");
             if (OperatingSystem.IsWindows()) ShowTheOther();
+            else Notice.Show("PKForge is already open.");
             return 1;
         }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or TypeInitializationException)
+        {
+            Notice.Show($"PKForge can't write to its folder.\n\n{(error.InnerException ?? error).Message}");
+            return 1;
+        }
+        using var alone = only;
         DesktopEssentials.Install();
         UiScaleSetting.AppliedLayoutFactor = UiScaleSetting.LayoutFactor;
         var app = AppBuilder.Configure<DesktopApp>().UsePlatformDetect();
@@ -52,11 +59,13 @@ internal static class Program
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool ShowWindow(nint window, int how);
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetForegroundWindow(nint window);
 
-    private static FileStream? Alone()
-    {
-        try { return new FileStream(Path.Combine(DesktopPaths.Data, "pkforge.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
-        catch (IOException) { return null; }
-    }
+    private static FileStream Alone() =>
+        new(Path.Combine(DesktopPaths.Data, "pkforge.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+
+    /// <summary>Another PKForge holds the file, and nothing else is wrong with it.</summary>
+    internal static bool Taken(IOException error) => (error.HResult & 0xFFFF) ==
+        // A sharing violation; elsewhere the system says it would have to wait for the lock.
+        (OperatingSystem.IsWindows() ? 32 : OperatingSystem.IsMacOS() ? 35 : 11);
 }
 
 /// <summary>Starts MAUI in Avalonia's window and joins the keyboard, the mouse and the controllers to it.</summary>
@@ -87,6 +96,7 @@ internal sealed class DesktopApp : MauiAvaloniaApplication
         DesktopWindow.Place();
         KeyboardPad.Attach(window);
         MouseBack.Attach(window);
+        Hover.Attach(window);
         window.AddHandler(InputElement.PointerPressedEvent, (_, _) => MenuSounds.Pressed(null), RoutingStrategies.Tunnel, handledEventsToo: true);
         window.Activated += (_, _) => Gamepads.SetFront(true);
         window.Deactivated += (_, _) => Gamepads.SetFront(false);

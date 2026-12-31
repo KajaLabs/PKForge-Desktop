@@ -46,7 +46,7 @@ internal sealed class DesktopUpdates(string repository, string installed, HttpCl
         return Read(await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false), Package);
     }
 
-    private AppUpdateCheck UpToDate => new(false, null, $"PKForge {installed} is up to date.");
+    private AppUpdateCheck UpToDate => new(false, null, $"PKForge Desktop {installed} is up to date.");
 
     internal AppUpdateCheck Read(string release, string package)
     {

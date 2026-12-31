@@ -59,6 +59,9 @@ public abstract class BoxOverview : IPadPagingHandler
         _canvas.Touch += TouchGuard.Wrap("BoxOverview.Touch", Touch);
         _frame = new FrameInvalidator(_canvas);
         _finger = new FingerTracker(Repaint) { LongHold = Lift };
+#if DESKTOP
+        Hover.Follow(_canvas, Pointed);
+#endif
         // The mark beside the boxes only shows where they are: it is too thin to grab.
         _scroller = new TouchScroller(_canvas.Dispatcher, () => _scroll * Unit, ScrollTo, () => MostScroll * Unit, () => (_layout?.Viewport.Height ?? 1) * Unit,
             () => new SKRect(float.MaxValue, 0, float.MaxValue, 1), FingerTracker.Slop(), grabWidth: 0, Scrolls);
@@ -399,6 +402,20 @@ public abstract class BoxOverview : IPadPagingHandler
 
     private int? BoxAt(SKPoint point) =>
         _hits is { } hits && hits.Viewport.Contains(point) ? hits.Cards.FirstOrDefault(c => c.Rect.Contains(point)) is { Rect.Width: > 0 } hit ? hit.Box : null : null;
+
+#if DESKTOP
+    private HoverSpot? Pointed(SKPoint at)
+    {
+        if (Busy || _hits is not { } hits) return null;
+        if (OwnSpot(at) is { } own) return own;
+        foreach (var place in hits.Prompts.Concat([hits.Previous, hits.Next]))
+            if (place.Contains(at)) return Hover.Box(place);
+        return hits.Viewport.Contains(at) && hits.Cards.FirstOrDefault(c => c.Rect.Contains(at)) is { Rect.Width: > 0 } card ? CardSpot(card.Rect) with { Within = hits.Viewport } : null;
+    }
+
+    protected virtual HoverSpot? OwnSpot(SKPoint at) => null;
+    protected virtual HoverSpot CardSpot(SKRect card) => Hover.Box(card);
+#endif
 
     /// <summary>Where a drag scrolls the boxes.</summary>
     protected virtual bool Scrolls(SKPoint at) => true;

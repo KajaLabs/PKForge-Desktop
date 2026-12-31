@@ -524,14 +524,21 @@ public sealed partial class PokeparkPage
     // What each lesson says to someone with no pad; the others read the same in both.
     private static string ThumbTelling(ParkLesson lesson) => lesson.Name switch
     {
+#if DESKTOP
+        "Meet a Pokémon" => "Click one: its four needs open around it. Pat it from the corner, or click it again.",
+        "Look around" => "Drag to move the park, turn the wheel to zoom. The map takes you anywhere.",
+        "Go where it happens" => "When something happens, it waits on the edge: click it to go there. Do nothing for a while and the camera goes by itself.",
+        "They need you" => "A Snorlax asleep in the way: click it and play the Poké Flute. A Psyduck in trouble in the water: pull it out.",
+#else
         "Meet a Pokémon" => "Tap one: its four needs open around it. Pat it from the corner, or tap it again.",
-        "Give it what it needs" => "One blade, one gesture. Food, energy, fun and friends fall with time. Left hungry and tired too long, it falls unwell: a berry cures it.",
-        "Feed it" => "Drag a berry onto it. Its nature decides which one it likes, and Picnic feeds everyone at once.",
         "Look around" => "One finger moves the park, two fingers zoom. The map takes you anywhere.",
         "Go where it happens" => "When something happens, it waits on the edge: tap it to go there. Do nothing for a while and the camera goes by itself.",
+        "They need you" => "A Snorlax asleep in the way: tap it and play the Poké Flute. A Psyduck in trouble in the water: pull it out.",
+#endif
+        "Give it what it needs" => "One blade, one gesture. Food, energy, fun and friends fall with time. Left hungry and tired too long, it falls unwell: a berry cures it.",
+        "Feed it" => "Drag a berry onto it. Its nature decides which one it likes, and Picnic feeds everyone at once.",
         "Take a photo" => "Photo lines it up, then take it. The pictures are in Park, Today: special scenes fill the Notebook too.",
         "Know it" => "About says everything about it and its friends. Talk, Snack and Relax raise your bond a little each day, up to five hearts.",
-        "They need you" => "A Snorlax asleep in the way: tap it and play the Poké Flute. A Psyduck in trouble in the water: pull it out.",
         "Every day" => "Park, Today gives three things to do. Do all three to find something rare.",
         _ => lesson.Text,
     };

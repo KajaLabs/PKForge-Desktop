@@ -125,6 +125,9 @@ internal sealed partial class MysteryGiftPage : ISystemBackHandler
     {
         _canvas.PaintSurface += PaintGuard.Wrap("MysteryGift.Paint", Paint);
         _canvas.Touch += TouchGuard.Wrap("MysteryGiftPage.OnTouch", OnTouch);
+#if DESKTOP
+        Hover.Follow(_canvas, Pointed);
+#endif
         _overlay = Kit.AttachOverlay(_host, _canvas);
         _beat = _canvas.Dispatcher.CreateTimer();
         _beat.Interval = TimeSpan.FromMilliseconds(100);

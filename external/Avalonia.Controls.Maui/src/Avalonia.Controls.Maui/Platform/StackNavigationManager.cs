@@ -315,6 +315,10 @@ public class StackNavigationManager
         // Get the Avalonia ContentPage from the MAUI page's handler
         var wrappedPage = WrapPage(_currentPage);
 
+        // PKForge Desktop: before it shows, or a page without a bar comes in with one.
+        if (_currentMauiPage != null && wrappedPage is Avalonia.Controls.ContentPage content)
+            AvaloniaNavigationPage.SetHasNavigationBar(content, Microsoft.Maui.Controls.NavigationPage.GetHasNavigationBar(_currentMauiPage));
+
         // Determine what changed
         IView? previousTopPage = previousNavigationStackCount > 0
             ? previousNavigationStack[previousNavigationStackCount - 1]

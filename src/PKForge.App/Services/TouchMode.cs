@@ -13,7 +13,12 @@ public enum PlayStyle { Handheld, Touch }
 /// </summary>
 public static class TouchMode
 {
+#if DESKTOP
+    // Not Android's: the choice on a computer is another one, the mouse or a controller.
+    private const string Key = "desktop_play_style";
+#else
     private const string Key = "play_style";
+#endif
     private static PlayStyle? _chosen = Read();
 
     /// <summary>True when the menus are made for touch.</summary>
@@ -37,8 +42,8 @@ public static class TouchMode
     public static PlayStyle Guess()
     {
 #if DESKTOP
-        // A keyboard has all of the handheld's buttons, and its pages say which key does what. A mouse works in both.
-        return PlayStyle.Handheld;
+        // The pages made for the fingers have a button for everything, which is what a mouse needs.
+        return PlayStyle.Touch;
 #else
         try
         {
@@ -63,6 +68,10 @@ public static class TouchMode
     private static PlayStyle? Read()
     {
         if (Forced() is { } forced) return forced;
+#if DESKTOP
+        // Set up before there was a choice: the mouse and the keyboard.
+        if (Preferences.Default.ContainsKey("play_style") && !Preferences.Default.ContainsKey(Key)) return PlayStyle.Touch;
+#endif
         return Enum.TryParse<PlayStyle>(Preferences.Default.Get(Key, ""), out var style) ? style : null;
     }
 

@@ -15,11 +15,11 @@ internal sealed partial class PlayStyleScreen
     private PlayStylePage? _show;
 
 #if DESKTOP
-    internal static string NameOf(PlayStyle half) => half == PlayStyle.Handheld ? "Computer" : "Touchscreen";
-    internal const string ButtonsLine = "Keys, mouse, pad";
+    internal static string NameOf(PlayStyle half) => half == PlayStyle.Handheld ? "Controller" : "Mouse and Keyboard";
+    internal const string ButtonsLine = "With buttons", TouchLine = "Point and click";
 #else
     internal static string NameOf(PlayStyle half) => half == PlayStyle.Handheld ? "Handheld" : "Phone or tablet";
-    internal const string ButtonsLine = "With buttons";
+    internal const string ButtonsLine = "With buttons", TouchLine = "With touch";
 #endif
 
     /// <summary>The half under a touch; the question itself is neither.</summary>
@@ -57,7 +57,7 @@ internal sealed partial class PlayStyleScreen
         page.Enter(c);
         var art = new ChipArt(c, page);
         Choice(art, at, PlayStyle.Handheld, ButtonsLine, lit);
-        Choice(art, at, PlayStyle.Touch, "With touch", lit);
+        Choice(art, at, PlayStyle.Touch, TouchLine, lit);
         c.Restore();
     }
 

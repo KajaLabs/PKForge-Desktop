@@ -26,6 +26,9 @@ internal sealed partial class PlayStyleScreen : IPadHandler
         _finger = new FingerTracker(_canvas.InvalidateSurface);
         _canvas.PaintSurface += PaintGuard.Wrap("PlayStyleScreen.Paint", OnPaint);
         _canvas.Touch += TouchGuard.Wrap("PlayStyleScreen.OnTouch", OnTouch);
+#if DESKTOP
+        Hover.Follow(_canvas, at => HalfAt(at) is null ? null : new HoverSpot(null));
+#endif
     }
 
     /// <param name="lit">The half lit first.</param>

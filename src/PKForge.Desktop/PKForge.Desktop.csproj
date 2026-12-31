@@ -24,6 +24,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <InterceptorsNamespaces>$(InterceptorsNamespaces);PKForge.Desktop.Sharp</InterceptorsNamespaces>
     <NoWarn>$(NoWarn);CS0618;NU1608</NoWarn>
   </PropertyGroup>
   <ItemGroup>
@@ -54,6 +55,7 @@
     <PackageReference Include="ppy.SDL3_mixer-CS" Version="2026.1217.0" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../PKForge.Desktop.Sharp/PKForge.Desktop.Sharp.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../PKForge.Domain/PKForge.Domain.csproj" />
     <ProjectReference Include="../PKForge.Chrome/PKForge.Chrome.csproj" />
     <ProjectReference Include="../PKForge.Engine/PKForge.Engine.csproj" />

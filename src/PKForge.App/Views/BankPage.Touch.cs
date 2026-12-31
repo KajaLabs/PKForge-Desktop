@@ -272,6 +272,16 @@ public sealed partial class BankPage
             [.. _hand.Where(e => e.Box == box).Select(e => e.Slot)]);
     }
 
+#if DESKTOP
+    // With the pad's keys on screen; the page for the mouse has its board.
+    private HoverSpot? Pointed(SKPoint at)
+    {
+        if (TouchMode.On || _chip.Page is not { } page) return null;
+        if (_chip.HitAt(at) is { } hit) return Answers(hit) ? BankBoxOverview.Slab(page, hit.Left, hit.Right, hit.Top, hit.Bottom) : null;
+        return _menu is null && page.SlotAt(page.ToArt(at)) >= 0 ? new HoverSpot(null) : null;
+    }
+#endif
+
     /// <summary>What the finger presses, when lifting there does something.</summary>
     private SKPoint? PressedNow()
     {

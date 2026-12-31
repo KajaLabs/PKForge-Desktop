@@ -431,7 +431,7 @@ internal sealed partial class SetupWizard
             var middle = x + wide / 2;
             a.Plate(Lean(middle - half, middle + half, y + tall, y + tall + 50), on ? DialPlate.Gloss with { Width = 2 } : DialPlate.Cold, shadow: true);
             a.Text(name, middle + 1, y + tall + 20, on ? t.Ink : t.ColdInk, 24, SKTextAlign.Center, t.Shade);
-            a.Text(i == 0 ? PlayStyleScreen.ButtonsLine : "With touch", middle - 2, y + tall + 39, on ? t.Ink : t.ColdInk, 12, SKTextAlign.Center);
+            a.Text(i == 0 ? PlayStyleScreen.ButtonsLine : PlayStyleScreen.TouchLine, middle - 2, y + tall + 39, on ? t.Ink : t.ColdInk, 12, SKTextAlign.Center);
             var index = i;
             Hit(at, [new(x - 8, y - 8), new(x + wide + 8, y - 8), new(x + wide + 8, y + tall + 54), new(x - 8, y + tall + 54)], ask => Touched(ask, index));
         }

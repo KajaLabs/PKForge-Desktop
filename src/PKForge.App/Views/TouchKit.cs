@@ -189,6 +189,9 @@ internal sealed class TouchBoard
     {
         (_canvas, _redraw) = (canvas, redraw);
         _finger = new(redraw) { LongHold = Held };
+#if DESKTOP
+        if (canvas is not null) Hover.Follow(canvas, Pointed);
+#endif
     }
 
     /// <summary>The page can't take a touch now: a command runs. What is touched meanwhile is never kept for later.</summary>
@@ -196,6 +199,17 @@ internal sealed class TouchBoard
 
     /// <summary>A finger that went across the page: 1 to what comes next, -1 back.</summary>
     public Action<int>? Swiped { get; set; }
+
+#if DESKTOP
+    /// <summary>The mouse's other button on one of the page's Pokémon; it is given what chooses that one. True when a menu opens.</summary>
+    public Func<Action, bool>? Menu { get; init; }
+
+    private bool OpensMenu(SKPoint device)
+    {
+        if (Menu is not { } menu || Page is not { } page || Busy() || Under(page.Chip.ToArt(device)) is not { Tag: TouchSpot { Over: TouchOver.Slot or TouchOver.Team }, Hold: not null, Act: { } choose }) return false;
+        return menu(choose);
+    }
+#endif
 
     /// <summary>The page as it was painted last.</summary>
     public TouchPage? Page { get; private set; }
@@ -219,6 +233,9 @@ internal sealed class TouchBoard
             var a = new TouchArt(this, new ChipArt(c, page.Chip), page, _hits, _grips);
             paint(a);
             // What a finger presses lights at once, whatever it does takes to come.
+#if DESKTOP
+            if (!Hover.Lights)
+#endif
             if (_finger.Pressed is { } touch && !_stopped && !_early && !Busy() && Under(page.Chip.ToArt(touch)) is { Act: not null } hit
                 && hit.Shape.Bounds is var b && b.Width * b.Height < page.Width * 90)
             {
@@ -230,6 +247,9 @@ internal sealed class TouchBoard
         }
         c.Restore();
         if (_again) _redraw();
+#if DESKTOP
+        Hover.Painted();
+#endif
     }
 
     /// <summary>One more picture after this one: something still moves.</summary>
@@ -332,6 +352,20 @@ internal sealed class TouchBoard
         return null;
     }
 
+#if DESKTOP
+    /// <summary>What the mouse would press at a point of the canvas, in its pixels.</summary>
+    private HoverSpot? Pointed(SKPoint at)
+    {
+        if (Page is not { } page || _taken || Busy()) return null;
+        if (Under(page.Chip.ToArt(at)) is not { Act: not null } hit || hit.Shape.Bounds is var b && b.Width * b.Height >= page.Width * 90) return null;
+        // From the page's units to the canvas's pixels.
+        var zero = page.Chip.ToArt(default);
+        var shape = new SKPath(hit.Shape);
+        shape.Transform(SKMatrix.CreateScaleTranslation(page.Unit, page.Unit, -zero.X * page.Unit, -zero.Y * page.Unit));
+        return new(shape, hit.Within is { } w ? new((w.Left - zero.X) * page.Unit, (w.Top - zero.Y) * page.Unit, (w.Right - zero.X) * page.Unit, (w.Bottom - zero.Y) * page.Unit) : null);
+    }
+#endif
+
     /// <summary>What stands under a point, for a page that carries something over it.</summary>
     public object? TagAt(SKPoint at) => Under(at)?.Tag;
 
@@ -343,6 +377,13 @@ internal sealed class TouchBoard
 
     public void Touch(SKTouchEventArgs args)
     {
+#if DESKTOP
+        if (args.MouseButton == SKMouseButton.Right && args.ActionType == SKTouchAction.Pressed && args.DeviceType == SKTouchDeviceType.Mouse && OpensMenu(args.Location))
+        {
+            (args.Handled, MouseBack.Taken) = (true, true);
+            return;
+        }
+#endif
         var result = _canvas is null ? _finger.Handle(args, FingerTracker.Slop()) : _finger.Handle(_canvas, args);
         if (Page is not { } page) { Drop(); return; }
         // Only the finger that is followed: a second one beside it changes nothing.
@@ -375,6 +416,16 @@ internal sealed class TouchBoard
         if (!_moved && !_taken)
         {
             (_moved, _act) = (true, null);
+#if DESKTOP
+            // The mouse picks up at once what a finger has to rest on.
+            if (args.DeviceType == SKTouchDeviceType.Mouse && !_stopped && Under(from) is { Tag: TouchSpot, Hold: { } hold } && hold(from) is { } picked)
+            {
+                _grip?.Let(from, default, true);
+                (_grip, _taken) = (picked, true);
+                picked.Down(from);
+            }
+            else
+#endif
             if (_grip is { } wanted && !(_taken = wanted.Take(from, to))) { wanted.Let(to, default, true); _grip = null; }
         }
         if (_taken) _grip?.Move(to);
@@ -422,7 +473,11 @@ internal sealed partial class TouchArt(TouchBoard board, ChipArt art, TouchPage 
     private static DialTone T => DialTone.Current;
 
     /// <summary>How several are chosen at once, on every page that has boxes.</summary>
+#if DESKTOP
+    public const string SlideHint = "Drag to choose several";
+#else
     public const string SlideHint = "Slide a finger to choose several";
+#endif
 
     internal void Add(TouchHit hit) => hits.Add(hit);
 

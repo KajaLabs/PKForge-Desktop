@@ -20,7 +20,6 @@ internal static unsafe class Gamepads
         public SDL_Gamepad* Handle => (SDL_Gamepad*)pad;
         public readonly Dictionary<SDL_GamepadButton, PadButton> Buttons = [];
         public readonly HashSet<object> Held = [];
-        public PadButton? StickWay;
     }
 
     private static readonly List<Known> Pads = [];

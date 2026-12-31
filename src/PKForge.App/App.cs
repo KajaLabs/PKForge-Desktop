@@ -94,11 +94,15 @@ public sealed class App : Application
         _home = new(page);
         Services.PerfTrace.Log("start.home-resolve", homeWatch);
         Trace("HomePage resolved");
-        return new NavigationPage(page)
+        var root = new NavigationPage(page)
         {
             BarBackgroundColor = Theme.UiTokens.Navy1,
             BarTextColor = Colors.White,
         };
+#if DESKTOP
+        Avalonia.Controls.Maui.NavigationPageExtensions.SetPageTransition(root, new Avalonia.Controls.Maui.Animations.MauiNavigationTransition(TimeSpan.FromMilliseconds(170)));
+#endif
+        return root;
     }
 
     /// <summary>

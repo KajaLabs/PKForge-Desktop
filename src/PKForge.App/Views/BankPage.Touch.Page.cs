@@ -39,6 +39,15 @@ public sealed partial class BankPage : ISystemBackHandler
         // A command runs, or a window is over the page: what is touched meanwhile does nothing.
         Busy = () => _next || _doing > 0 && _menu is null || IPlatformApplication.Current?.Services.GetService<GamepadRouter>()?.IsTop(this) == false,
         Swiped = SwipedAside,
+#if DESKTOP
+        Menu = choose =>
+        {
+            if (Many || _hand.Count > 0 || Choosing) return false;
+            choose();
+            Next(() => OpenOneAsync("more").Observe("bank", ReportError));
+            return true;
+        },
+#endif
     };
 
     /// <summary>Several are being chosen.</summary>

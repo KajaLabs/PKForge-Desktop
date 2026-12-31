@@ -94,6 +94,14 @@ public sealed class MonSummaryScreen : IPadPagingHandler
         };
         Grid.SetColumn(header, 1);
         Grid.SetColumn(next, 2);
+#if DESKTOP
+        if (touch)
+        {
+            top.ColumnDefinitions.Insert(0, new(GridLength.Auto));
+            for (var i = 0; i < 3; i++) Grid.SetColumn(new View[] { previous, header, next }[i], i + 1);
+            top.Children.Insert(0, new BackArrow(() => Close(false)));
+        }
+#endif
 
         // The fingers have its tabs and the arrows beside the title.
         List<(string, string, Action?)> hints = touch ? [] :

@@ -46,6 +46,9 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
         (_above, _below) = (new(_frame.Request), new(() => MainThread.BeginInvokeOnMainThread(() => Changed?.Invoke())));
         _canvas.PaintSurface += PaintGuard.Wrap($"{GetType().Name}.Paint", OnPaint);
         _canvas.Touch += TouchGuard.Wrap($"{GetType().Name}.OnTouch", OnTouch);
+#if DESKTOP
+        Hover.Follow(_canvas, Pointed);
+#endif
         _overlay = new Grid { Children = { _canvas, _toast } };
     }
 
@@ -565,6 +568,30 @@ internal abstract partial class DialScreen : IPadPagingHandler, ILowerPage
             if (key.Where.Contains(at) && ButtonOf(key.Hit) is not null) return key;
         return null;
     }
+
+#if DESKTOP
+    private HoverSpot? Pointed(SKPoint at)
+    {
+        if (_closed || Busy || _page is not { } page) return null;
+        var aside = ByTouch ? Aside : 0;
+        if (aside < 0) return null;
+        var art = page.ToArt(new(at.X - aside, at.Y));
+        SKPath shape;
+        if (KeyAt(_keyHits, art) is { } key && !ByTouch)
+        {
+            var foot = new Dial(page).Foot;
+            shape = DialArt.Path(DialArt.Lean(key.Where.Left + 1, key.Where.Right - 1, foot + 3, foot + 27, 0));
+        }
+        else if (Under(_topTaps, art) is { } tap && tap.Shape.Bounds is var b)
+        {
+            if (b.Width * b.Height >= page.Width * 90) return null;
+            shape = new SKPath(tap.Shape);
+        }
+        else return null;
+        shape.Transform(SKMatrix.CreateScaleTranslation(page.Unit, page.Unit, aside, page.Spare * page.Unit));
+        return new(shape);
+    }
+#endif
 
     private static (SKPath Shape, Action Act)? Under(List<(SKPath Shape, Action Act)> taps, SKPoint at)
     {

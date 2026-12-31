@@ -69,6 +69,41 @@ internal sealed partial class MysteryGiftPage
     // How far from the middle of the rail's thumb the finger took it.
     private float _grab;
 
+#if DESKTOP
+    private HoverSpot? Pointed(SKPoint at)
+    {
+        if (_busy || _closed || _motion is not null) return null;
+        if (!_touch) return Hover.OnCloth(_cloth, at);
+        for (var i = _touches.Count - 1; i >= 0; i--)
+        {
+            if (!_touches[i].Holds(_cloth, at)) continue;
+            var (area, u) = (_touches[i].Area, _cloth.Unit);
+            if (area.Width * area.Height > _cloth.W * _cloth.H * 0.4f) return new(null);
+            // Backwards from the cloth's own way of telling where a point is.
+            var (zero, right, down) = (On(default), On(new(1000, 0)), On(new(0, 1000)));
+            var shape = new SKPath();
+            SKPoint[] corners = [new(area.Left, area.Top), new(area.Right, area.Top), new(area.Right, area.Bottom), new(area.Left, area.Bottom)];
+            shape.AddPoly([.. corners.Select(Back)], true);
+            return new(shape);
+
+            SKPoint On(SKPoint device)
+            {
+                if (!_touches[i].Lean) return _cloth.Flat(device);
+                var p = _cloth.Lean(device);
+                return new(p.X - (p.Y - area.MidY) * GiftCloth.Slope, p.Y);
+            }
+            SKPoint Back(SKPoint p)
+            {
+                // The two are straight lines of each other: solved from three points of them.
+                var (ax, ay, bx, by) = ((right.X - zero.X) / 1000, (right.Y - zero.Y) / 1000, (down.X - zero.X) / 1000, (down.Y - zero.Y) / 1000);
+                var (dx, dy, det) = (p.X - zero.X, p.Y - zero.Y, ax * by - bx * ay);
+                return new((dx * by - bx * dy) / det, (ax * dy - dx * ay) / det);
+            }
+        }
+        return null;
+    }
+#endif
+
     private Action? Under(SKPoint device)
     {
         for (var i = _touches.Count - 1; i >= 0; i--)

@@ -65,7 +65,8 @@ internal static class DesktopWindow
         _window = window;
         _root = (Grid)window.Content!;
         window.Content = null;
-        window.Content = _frame = new LayoutTransformControl { Child = _root };
+        _frame = new LayoutTransformControl { Child = _root };
+        window.Content = Hover.Over(_frame);
         window.Background = Avalonia.Media.Brushes.Black;
         Crisp(_frame);
         Fit();

@@ -27,6 +27,9 @@ public static class AboutPopup
         var finger = new FingerTracker();
         SKRect card = SKRect.Empty;
         List<(string, SKRect)> keys = [];
+#if DESKTOP
+        Hover.Follow(canvas, at => keys.FirstOrDefault(k => k.Item2.Contains(at)) is { Item2.Width: > 0 } key ? Hover.Box(key.Item2) : null);
+#endif
         Grid overlay = null!;
         PadOverlay pad = null!;
         var closed = false;

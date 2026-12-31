@@ -118,6 +118,14 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
         _canvas.Touch += TouchGuard.Wrap("SetupWizard.OnTouch", OnTouch);
         _pacer = new FramePacer(new FrameInvalidator(_canvas));
         _finger = new FingerTracker(_pacer.Kick);
+        Hover.Follow(_canvas, at =>
+        {
+            if (_ask is not { } ask) return null;
+            for (var i = _hits.Count - 1; i >= 0; i--)
+                if (_hits[i].Shape.Contains(at.X, at.Y)) return new HoverSpot(new SKPath(_hits[i].Shape));
+            // Nothing to choose: a click anywhere goes on.
+            return ask.Count == 0 ? new HoverSpot(null) : null;
+        });
         _view = (View)ElementExtensions.ToPlatform(_canvas, new MauiContext(services));
         window.Children.Add(_view);
         _pacer.Kick();

@@ -17,6 +17,7 @@ internal static class PointerPress
         view.HandlerChanged += (_, _) =>
         {
             if (view.Handler?.PlatformView is not Control control) return;
+            Hover.Follow(control);
             IPointer? finger = null;
             var (pressing, press, down) = (false, 0, default(Point));
             void LetGo()

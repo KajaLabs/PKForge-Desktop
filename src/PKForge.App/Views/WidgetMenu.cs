@@ -72,6 +72,9 @@ public sealed class WidgetMenu : IPadHandler
         _router = IPlatformApplication.Current?.Services.GetService<GamepadRouter>();
         _canvas.PaintSurface += PaintGuard.Wrap("WidgetMenu.OnPaint", OnPaint);
         _canvas.Touch += TouchGuard.Wrap("WidgetMenu.OnTouch", OnTouch);
+#if DESKTOP
+        Hover.Follow(_canvas, Pointed);
+#endif
         _overlay = Kit.AttachOverlay(host, _canvas);
         _overlay.Unloaded += (_, _) => Close();
         _router?.Push(this);
@@ -145,6 +148,16 @@ public sealed class WidgetMenu : IPadHandler
     }
 
     // ── Input ────────────────────────────────────────────────────────────────────────────────
+
+#if DESKTOP
+    private HoverSpot? Pointed(SKPoint at)
+    {
+        if (_hits is not { } hits) return null;
+        foreach (var place in hits.Tabs.Concat(hits.Rows).Concat([hits.Act, hits.Back]))
+            if (place.Contains(at)) return Hover.Box(place);
+        return null;
+    }
+#endif
 
     private void OnTouch(object? sender, SKTouchEventArgs args)
     {

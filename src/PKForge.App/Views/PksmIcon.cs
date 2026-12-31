@@ -101,7 +101,11 @@ public static class PksmIcons
 
     /// <summary>A tinted icon as a MAUI image source.</summary>
     public static ImageSource Source(string name, string tint = Indigo)
+#if DESKTOP
+        => IconStream.Source(() => PixelScale.Ready(GetPng(name, tint)));
+#else
         => IconStream.Source(() => GetPng(name, tint));
+#endif
 
     /// <summary>A ready icon view at a given display size (nearest-neighbor crispness comes from the pixel art itself).</summary>
     public static Image Icon(string name, double size = 28, string tint = Indigo)

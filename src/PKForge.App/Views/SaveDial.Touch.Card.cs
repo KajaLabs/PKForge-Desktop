@@ -743,7 +743,7 @@ internal sealed partial class SaveDial
         a.NamePlate("Empty slot", p.Card + 14, p.Before(20, 20) - p.Card);
         var y = 78f;
         if (fills)
-            foreach (var line in Wrap("Hold a Pokémon and drag it here, or fill it from the wheel.", p.Before(p.Cy, 8) - p.Card - 22))
+            foreach (var line in Wrap("Drag a Pokémon here, or fill it from the wheel.", p.Before(p.Cy, 8) - p.Card - 22))
             {
                 a.A.Text(line, p.Card + 14 + p.E(y), y, t.Value);
                 y += 17;

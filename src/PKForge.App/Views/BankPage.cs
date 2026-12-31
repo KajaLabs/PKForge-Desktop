@@ -86,6 +86,9 @@ public sealed partial class BankPage : ContentPage, IPadPagingHandler, IPadRight
         _slide = new BoxSlider(_canvas.InvalidateSurface);
         _canvas.PaintSurface += PaintGuard.Wrap("BankPage.Paint", Paint);
         _canvas.Touch += TouchGuard.Wrap("BankPage.Touch", Touch);
+#if DESKTOP
+        Hover.Follow(_canvas, Pointed);
+#endif
 
         _hostGrid = new Grid { Children = { _canvas, _toast } };
         Content = _hostGrid;

@@ -54,6 +54,10 @@ public sealed partial class BoxBrowserPage : ContentPage, IPadPagingHandler, IPa
         _dial = new SaveDial(sprites, _frame.Request);
         _canvas.PaintSurface += PaintGuard.Wrap("The save page", Paint);
         _canvas.Touch += TouchGuard.Wrap("BoxBrowserPage.Touch", Touch);
+#if DESKTOP
+        // With the pad's keys on screen; the page for the mouse has its board.
+        Hover.Follow(_canvas, at => TouchMode.On || _scene is not { } scene ? null : _dial.Pointed(at, scene));
+#endif
 
         _hostGrid = new Grid { StyleId = SaveDial.HostId, Children = { _canvas } };
         _hostGrid.Add(_toast);

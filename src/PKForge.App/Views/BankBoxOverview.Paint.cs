@@ -110,6 +110,33 @@ public sealed partial class BankBoxOverview
     protected override bool Scrolls(SKPoint at) =>
         _chipPage is { } page && page.ToArt(at) is var art && art.X < Pane(page, art.Y) && art.Y is >= FirstRow - 5 and < 283;
 
+#if DESKTOP
+    protected override HoverSpot? OwnSpot(SKPoint at)
+    {
+        if (_chipPage is not { } page) return null;
+        var art = page.ToArt(at);
+        foreach (var hit in _own.Reverse())
+            if (hit.Contains(art.X, art.Y, 2) && (hit.Kind is "act" or "open" || hit.Kind.StartsWith("key:", StringComparison.Ordinal))) return Slab(page, hit.Left, hit.Right, hit.Top, hit.Bottom);
+        return null;
+    }
+
+    protected override HoverSpot CardSpot(SKRect card)
+    {
+        if (_chipPage is not { } page) return base.CardSpot(card);
+        var (x, y, foot) = (card.Left / page.Unit, card.Top / page.Unit - page.Spare, card.Bottom / page.Unit - page.Spare);
+        return Slab(page, x + (foot - y) / 6, x + CardWidth + (foot - y) / 6, y, foot);
+    }
+
+    // The Bank's plates lean one across for three down, from their top corners.
+    internal static HoverSpot Slab(ChipPage page, float left, float right, float top, float foot)
+    {
+        var (u, lean) = (page.Unit, (foot - top) / 3);
+        var shape = new SKPath();
+        shape.AddPoly([new(left * u, (top + page.Spare) * u), new(right * u, (top + page.Spare) * u), new((right - lean) * u, (foot + page.Spare) * u), new((left - lean) * u, (foot + page.Spare) * u)], true);
+        return new(shape);
+    }
+#endif
+
     /// <summary>The place under the finger, lit until it lifts.</summary>
     private void Press(ChipArt a, IReadOnlyList<(int Box, SKRect Rect)> cards, SKPoint at)
     {

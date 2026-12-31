@@ -26,6 +26,15 @@ public sealed partial class BoxBrowserPage : ISystemBackHandler
     {
         Busy = () => _stay is not null || IPlatformApplication.Current?.Services.GetService<GamepadRouter>()?.IsTop(this) == false,
         Swiped = SwipedAside,
+#if DESKTOP
+        Menu = choose =>
+        {
+            if (_groupHeld || _viewModel.CarrySource is not null || _viewModel.SelectMode || Choosing) return false;
+            choose();
+            Next(() => OpenOneMenuAsync("touch").Observe("box", ReportScreenError));
+            return true;
+        },
+#endif
     };
 
     private void TouchBoards(SKTouchEventArgs args)
@@ -243,7 +252,7 @@ public sealed partial class BoxBrowserPage : ISystemBackHandler
         if (_groupHeld || _viewModel.CarrySource is not null) PutBack();
         if (_viewModel.SelectMode)
         {
-            if (_viewModel.MarkedCount > 0) { _viewModel.Status = "Tap Done first. Some Pokémon are still chosen."; return; }
+            if (_viewModel.MarkedCount > 0) { _viewModel.Status = "Press Done first. Some Pokémon are still chosen."; return; }
             ExitSelectMode();
         }
         _map = false;

@@ -80,6 +80,17 @@ public sealed partial class PokeparkPage : ContentPage, IPadHandler, IPadStickHa
             else if (e.ActionType is SKTouchAction.Released or SKTouchAction.Cancelled) _touches.Remove(e.Id);
         };
         _canvas.Paint += PaintPark;
+#if DESKTOP
+        Hover.Follow(_canvas.View, at =>
+        {
+            if (_menuOpen || !_active) return null;
+            if (Hover.OnCloth(_pen.Cloth, at) is { } key) return key;
+            // On a page of the park's there is nobody to pat.
+            if (_pen.Cloth.Hits.Count > 60 || !System.Threading.Monitor.TryEnter(_renderGate)) return null;
+            try { return !_pen.Cloth.Hits.Exists(h => h.Area.Contains(at)) && ActorAt(at) is not null ? new HoverSpot(null) : null; }
+            finally { System.Threading.Monitor.Exit(_renderGate); }
+        });
+#endif
         _host = new Grid { Children = { _canvas.View } };
         Content = _host;
         // PMD frame durations count 60ths of a second. The park ticks on the screen's own

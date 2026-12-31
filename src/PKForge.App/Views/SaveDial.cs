@@ -133,6 +133,16 @@ internal sealed partial class SaveDial(ISpriteService sprites, Action redraw)
         return null;
     }
 
+#if DESKTOP
+    public HoverSpot? Pointed(SKPoint device, SaveScene scene)
+    {
+        if (_at is not { } at || Touched(device, scene) is not { Hit.Kind: not "panel" } found) return null;
+        if (found.Where.IsEmpty) return new(null);
+        var page = at.Page;
+        return Hover.Box(new(found.Where.Left * page.Unit, (found.Where.Top + page.Spare) * page.Unit, found.Where.Right * page.Unit, (found.Where.Bottom + page.Spare) * page.Unit));
+    }
+#endif
+
     /// <summary>The part of the page a slide of the finger is about: the open box and its bar, or the file. Null elsewhere.</summary>
     public string? Slides(SKPoint device)
     {

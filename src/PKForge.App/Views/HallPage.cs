@@ -111,6 +111,9 @@ internal sealed partial class HallPage : IPadHandler
     {
         _canvas.PaintSurface += PaintGuard.Wrap("HallOfFame.Paint", Paint);
         _canvas.Touch += TouchGuard.Wrap("HallPage.OnTouch", OnTouch);
+#if DESKTOP
+        Hover.Follow(_canvas, at => _busy || _closed || _motion is not null ? null : Hover.OnCloth(_cloth, at));
+#endif
         _overlay = Kit.AttachOverlay(_host, _canvas);
         _beat = _canvas.Dispatcher.CreateTimer();
         _beat.Interval = TimeSpan.FromMilliseconds(100);

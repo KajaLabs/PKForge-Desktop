@@ -17,6 +17,10 @@ internal abstract partial class DialScreen
     private bool _ownTouch, _boardHas;
     // Where a page made for the pad has its picture, in screen pixels.
     private SKRectI _inset;
+#if DESKTOP
+    /// <summary>Where the pad's picture begins on a page made for the fingers; below 0 when there is none.</summary>
+    private int Aside => _ownTouch ? -1 : _inset.Left;
+#endif
 
     /// <summary>The page is painted for the fingers.</summary>
     protected static bool ByTouch => TouchMode.On;
