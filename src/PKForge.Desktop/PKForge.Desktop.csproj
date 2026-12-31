@@ -14,9 +14,12 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <DefineConstants>$(DefineConstants);DESKTOP</DefineConstants>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- PKForge's own version; a second desktop release of the same one adds a number: 3.3.2.1. -->
-    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../PKForge.App/PKForge.App.csproj')), '(?&lt;=&lt;ApplicationDisplayVersion&gt;)[0-9.]+'))</Version>
-    <Version Condition="'$(DesktopRevision)' != ''">$(Version).$(DesktopRevision)</Version>
+    <!-- The desktop version's own number. The release workflow counts on from its last release: a new PKForge adds to the
+         middle number, anything else to the last. For a new first number, change it here. -->
+    <Version>1.0.0</Version>
+    <Version Condition="'$(DesktopVersion)' != ''">$(DesktopVersion)</Version>
+    <!-- The PKForge it is made from. -->
+    <PKForgeVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../PKForge.App/PKForge.App.csproj')), '(?&lt;=&lt;ApplicationDisplayVersion&gt;)[0-9.]+'))</PKForgeVersion>
     <ApplicationIcon Condition="Exists('pkforge.ico')">pkforge.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -74,6 +77,7 @@
   <Import Project="Assets.targets" />
   <ItemGroup>
     <InternalsVisibleTo Include="PKForge.Desktop.Tests" />
+    <AssemblyMetadata Include="PKForgeVersion" Value="$(PKForgeVersion)" />
     <!-- Where this copy looks for updates, as OWNER/NAME on GitHub. -->
     <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" Condition="'$(UpdateRepository)' != ''" />
   </ItemGroup>

@@ -33,12 +33,12 @@ public sealed class UpdateTests : IDisposable
     }
 
     [Theory]
-    [InlineData("3.3.2", "v3.3.2.1", true)]
-    [InlineData("3.3.2.1", "v3.3.2.1", false)]
-    [InlineData("3.3.2.1", "v3.3.2.2", true)]
-    [InlineData("3.3.2.4", "v3.3.3", true)]
-    [InlineData("3.3.3", "v3.3.2.9", false)]
-    public void A_second_desktop_release_of_the_same_PKForge_is_newer(string installed, string tag, bool newer) =>
+    [InlineData("1.0.0", "v1.0.1", true)]
+    [InlineData("1.0.1", "v1.0.1", false)]
+    [InlineData("1.0.9", "v1.1.0", true)]
+    [InlineData("1.9.0", "v1.10.0", true)]
+    [InlineData("1.1.0", "v1.0.4", false)]
+    public void Only_a_later_number_is_newer(string installed, string tag, bool newer) =>
         Assert.Equal(newer, Updates(installed).Read(Release(tag), "-setup.exe").IsAvailable);
 
     [Fact]

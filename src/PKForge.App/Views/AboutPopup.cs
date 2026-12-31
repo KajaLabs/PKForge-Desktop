@@ -18,6 +18,9 @@ public static class AboutPopup
 
         SKImage? logo = null;
         if (ThemeLogo.Png() is { } png) logo = SKImage.FromEncodedData(png);
+#if DESKTOP
+        if (DesktopAppInfo.Upstream.Length > 0) version += $" · PKForge {DesktopAppInfo.Upstream}";
+#endif
         var scene = new AboutScene(logo, diagnostic ? $"v{version} · diagnostic" : $"v{version}");
 
         var canvas = new SKCanvasView { EnableTouchEvents = true };

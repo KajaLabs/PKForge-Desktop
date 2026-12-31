@@ -1,5 +1,5 @@
 # Releases the desktop version: once a day it looks for a new PKForge, brings it in, tests it and publishes the
-# packages, which is where the app finds its updates. A push to the desktop branch publishes another one of the same PKForge.
+# packages, which is where the app finds its updates. A push to the desktop branch publishes one too.
 name: desktop
 
 on:
@@ -36,13 +36,23 @@ jobs:
           upstream=$(gh api repos/sofianeelhor/PKForge/releases/latest --jq .tag_name)
           [[ "$upstream" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "PKForge's latest release is called '$upstream'."; exit 1; }
           echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
-          gh release list --limit 200 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags"
-          if ! grep -qx "$upstream" "$RUNNER_TEMP/tags"; then
-            echo "tag=$upstream" >> "$GITHUB_OUTPUT"
-          elif [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
-            n=1; while grep -qx "$upstream.$n" "$RUNNER_TEMP/tags"; do n=$((n + 1)); done
-            echo "tag=$upstream.$n" >> "$GITHUB_OUTPUT"
-            echo "revision=$n" >> "$GITHUB_OUTPUT"
+          # The desktop version counts its own releases, within the first number the project names.
+          first=$(sed -n 's:.*<Version>\([0-9.]*\)</Version>.*:\1:p' src/PKForge.Desktop/PKForge.Desktop.csproj)
+          last=$(gh release list --limit 200 --exclude-drafts --json tagName --jq '.[].tagName' | { grep -E "^v${first%%.*}\.[0-9]+\.[0-9]+$" || true; } | sort -V | tail -1)
+          if [[ -z "$last" ]]; then
+            version=$first
+          else
+            made_from=$(gh release view "$last" --json body --jq .body | { grep -oE 'PKForge v[0-9.]+[0-9]' || true; } | head -1)
+            IFS=. read -r major minor patch <<< "${last#v}"
+            if [[ "$made_from" != "PKForge $upstream" ]]; then
+              version=$major.$((minor + 1)).0
+            elif [[ "$GITHUB_EVENT_NAME" != schedule ]]; then
+              version=$major.$minor.$((patch + 1))
+            fi
+          fi
+          if [[ -n "${version:-}" ]]; then
+            echo "tag=v$version" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
       - name: Bring PKForge in
         if: steps.plan.outputs.tag
@@ -63,7 +73,7 @@ jobs:
       - name: Package
         if: steps.plan.outputs.tag
         env:
-          REVISION: ${{ steps.plan.outputs.revision }}
+          VERSION: ${{ steps.plan.outputs.version }}
           REPOSITORY: ${{ github.repository }}
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q nsis
@@ -78,7 +88,7 @@ jobs:
           UPSTREAM_TAG: ${{ steps.plan.outputs.upstream }}
         run: |
           # A draft until everything is up: nobody is offered half a release.
-          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "PKForge Desktop ${TAG#v}" \
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "PKForge Desktop ${TAG#v} (PKForge ${UPSTREAM_TAG#v})" \
             --notes "Built from [PKForge $UPSTREAM_TAG](https://github.com/sofianeelhor/PKForge/releases/tag/$UPSTREAM_TAG). On Windows, get the setup; it updates itself from here on." \
             out/*.exe out/*.zip out/*.tar.gz
           gh release edit "$TAG" --draft=false --latest
@@ -87,6 +97,6 @@ jobs:
         env:
           TAG: ${{ steps.plan.outputs.tag }}
         run: |
-          title="PKForge $TAG could not be released by itself"
+          title="PKForge Desktop $TAG could not be released by itself"
           [[ -n "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]] ||
             gh issue create --title "$title" --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. If it stopped at \"Bring PKForge in\", run tools/take-upstream.sh, settle the files it names and push."

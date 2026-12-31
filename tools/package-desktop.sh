@@ -7,8 +7,8 @@ out=$(mkdir -p "$1" && cd "$1" && pwd); shift
 [ $# -gt 0 ] || set -- win-x64 linux-x64 osx-arm64 osx-x64
 project=src/PKForge.Desktop/PKForge.Desktop.csproj
 pack=src/PKForge.Desktop/Packaging
-# REVISION: the number of a second desktop release of the same PKForge. REPOSITORY: where the packages look for updates.
-options=(-p:DesktopRevision="${REVISION:-}" -p:UpdateRepository="${REPOSITORY:-}")
+# VERSION: a number other than the project's. REPOSITORY: where the packages look for updates.
+options=(-p:UpdateRepository="${REPOSITORY:-}" ${VERSION:+-p:DesktopVersion="$VERSION"})
 version=$(dotnet msbuild $project "${options[@]}" -getProperty:Version)
 for rid in "$@"; do
   work=$out/work/$rid

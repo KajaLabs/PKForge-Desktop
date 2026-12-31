@@ -23,8 +23,12 @@ internal static class AboutCard
     internal static readonly IReadOnlyList<(string What, string Who)> People = [("Developer", "@22sh"), ("Design", "@spritedmistery"), ("Music", "Anti"), ("Sounds", "@leaf.bro")];
     internal static readonly IReadOnlyList<string> Credits = ["Engine: PKHeX · Interface art: PKSM (GPL-3)", "Sprites © Nintendo · Creatures · Game Freak"];
 
+#if DESKTOP
+    internal static string Version => $"v{AppInfo.Current.VersionString} · PKForge {DesktopAppInfo.Upstream}";
+#else
     internal static string Version =>
         $"v{AppInfo.Current.VersionString}{(AppInfo.Current.PackageName?.EndsWith(".debug", StringComparison.OrdinalIgnoreCase) == true ? " · diagnostic" : "")}";
+#endif
 
     private static readonly Dictionary<string, SKImage?> Drawn = [];
 

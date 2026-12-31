@@ -144,7 +144,10 @@ internal sealed class DesktopAppInfo : IAppInfo
 
     public string PackageName => "org.pkforge.desktop";
     public string Name => "PKForge";
-    public string VersionString => Built.ToString(Built.Revision > 0 ? 4 : 3);
+    public string VersionString => Built.ToString(3);
+    /// <summary>The PKForge this one is made from.</summary>
+    public static string Upstream { get; } = typeof(App).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+        .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(m => m.Key == "PKForgeVersion")?.Value ?? "";
     public Version Version => Built;
     public string BuildString => Built.ToString();
     public AppTheme RequestedTheme => AppTheme.Dark;
