@@ -31,7 +31,8 @@ for rid in "$@"; do
       sed "s/@VERSION@/$version/" $pack/Info.plist > "$app/Info.plist"
       tar -C "$work" -czf "$out/$name.tar.gz" PKForge.app ;;
     *)
-      cp $pack/pkforge.png $pack/pkforge.desktop "$work/PKForge/"
+      cp $pack/pkforge.png $pack/pkforge.desktop $pack/install.sh "$work/PKForge/"
+      chmod +x "$work/PKForge/install.sh"
       tar -C "$work" -czf "$out/$name.tar.gz" PKForge ;;
   esac
   echo "$name ready"

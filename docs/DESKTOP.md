@@ -15,6 +15,7 @@ On Windows, run the setup, or unpack the zip anywhere and run `PKForge.exe`. Els
 - **macOS** (14 or later): the app isn't notarized. Before the first start:
   `xattr -dr com.apple.quarantine PKForge.app`
 - **Linux** (x64, glibc): needs X11 or XWayland, fontconfig, and GTK 3 or a desktop portal for the file dialogs.
+  `./install.sh` adds it to the applications menu, `./install.sh --remove` takes it out.
 
 Settings, the Bank and restore points are in `%LOCALAPPDATA%\PKForge`, `~/Library/Application Support/PKForge` or
 `~/.local/share/PKForge`. For a portable copy, make a folder named `PKForge-data` next to the program.
@@ -37,7 +38,12 @@ Any other folder of `.sav`, `.srm` or `.dsv` files works with *Other emulator*, 
 
 ## Controls
 
-The hints at the bottom of the screen show keys while you use the keyboard, and buttons while you use a controller.
+There are two layouts. Pick one at the first start, or later in Settings:
+
+- **Mouse and Keyboard**: every screen has a back arrow and buttons for what you can do.
+- **Controller**: the hints at the bottom of the screen show what each button does.
+
+The mouse, the keyboard and a controller work in both.
 
 | Keyboard | Controller | Usually |
 | --- | --- | --- |
@@ -57,10 +63,9 @@ The hints at the bottom of the screen show keys while you use the keyboard, and 
 
 | Mouse | What it does |
 | --- | --- |
-| Click | Choose; the hints at the bottom of the screen are buttons too |
+| Click | Choose |
 | Drag a Pokémon | Move it, or swap it with another |
-| Click a Pokémon twice | Pick it up; the wheel turns boxes, a click puts it down |
-| Right-click a Pokémon or a game | Its actions, its card |
+| Right-click a Pokémon | Its menu |
 | Right-click anywhere else, or the side button | Back; puts back what you hold |
 | Wheel | Turn boxes, scroll lists, zoom in the park |
 
@@ -77,8 +82,8 @@ The desktop version has its own numbers: a new PKForge adds to the middle one (1
 to the last (1.0.1). About PKForge and each release say which PKForge it is made from.
 
 That repository's `desktop` workflow looks for a new PKForge once a day, merges it, runs the tests and publishes the
-packages. If both changed the same lines it opens an issue instead: run `tools/take-upstream.sh v3.3.3`, settle the
-files it names, commit and push. GitHub pauses the daily run after 60 days without a push; the Actions page turns it on again.
+packages once the setup has been tried on Windows. The merge is pushed to the branch, and the release's tag is on it. If both changed the same lines it opens an issue instead: run `tools/take-upstream.sh v3.3.3`, settle the
+files it names, commit and push. It also asks when GitHub refuses the merge because PKForge changed its workflows. GitHub pauses the daily run after 60 days without a push; the Actions page turns it on again.
 
 ## Different from Android
 

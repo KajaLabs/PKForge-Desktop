@@ -8,7 +8,7 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue" alt="GPLv3" /></a>
 </p>
 
-[PKForge](https://github.com/sofianeelhor/PKForge) is a Pokémon save editor and bank for Android. This is an unofficial port of it to PC.
+Unofficial PC port of [PKForge](https://github.com/sofianeelhor/PKForge), the Android Pokémon save editor and bank.
 
 <p align="center"><img src="../docs/images/desktop-unbound.png" alt="A Pokémon Unbound save open in PKForge Desktop" width="100%" /></p>
 
@@ -18,25 +18,28 @@ Get it from the [latest release](https://github.com/KajaLabs/PKForge-Desktop/rel
 
 | System | File |
 | --- | --- |
-| Windows 10 and later | `setup.exe`, or the `win-x64` zip if you don't want to install it |
+| Windows 10 and later | `setup.exe`, or the `win-x64` zip (no install) |
 | macOS 14 and later | `osx-arm64` (Apple silicon) or `osx-x64` (Intel) |
 | Linux | `linux-x64` |
 
-Nothing is signed. Windows will warn you: click **More info**, then **Run anyway**. On a Mac, run `xattr -dr com.apple.quarantine PKForge.app` first. The Mac builds haven't been tried on a real Mac yet, so tell me if yours works.
+Builds aren't signed. On Windows, click **More info** > **Run anyway**. On macOS, run `xattr -dr com.apple.quarantine PKForge.app` first. The Mac builds are untested on real hardware, reports welcome.
 
-## What's different from the Android app
+New PKForge releases get built here automatically.
 
-- Mouse, keyboard and controller support. The button hints change to match what you're using.
-- Links to PC emulators: mGBA, melonDS, RetroArch, Dolphin, Azahar, Ryujinx, Eden and [more](../docs/DESKTOP.md#emulators).
-- The Windows setup version updates itself. New PKForge releases get built here automatically.
+## Differences from Android
 
-The rest is the same, ROM hacks included: Unbound, Radical Red, Luminescent Platinum and the others PKForge supports. The [PKForge wiki](https://github.com/sofianeelhor/PKForge/wiki) covers the features, and [the desktop guide](../docs/DESKTOP.md) covers controls, folders and building from source.
+- Mouse, keyboard and controller support
+- Works with PC emulators: mGBA, melonDS, RetroArch, Dolphin, Azahar, Ryujinx, Eden and [more](../docs/DESKTOP.md#emulators)
+- The Windows setup version can update itself
+- No home-screen widgets
 
-Close your game before editing, and keep a backup of your save.
+Everything else is the same, including ROM hack support. See the [PKForge wiki](https://github.com/sofianeelhor/PKForge/wiki) for the app itself and the [desktop guide](../docs/DESKTOP.md) for controls, folders and building.
+
+Close the game before editing and keep a backup of the save.
 
 ## Bugs
 
-Open an issue here, not on the PKForge repo. They didn't make this port.
+Report bugs here, not on the PKForge repo.
 
 ## Credits
 
@@ -44,7 +47,7 @@ Open an issue here, not on the PKForge repo. They didn't make this port.
 - [Avalonia](https://avaloniaui.net) and [Avalonia.Controls.Maui](https://github.com/AvaloniaUI/Avalonia.Controls.Maui), the desktop window (MIT)
 - [SDL](https://www.libsdl.org), controllers and sound (zlib), through [SDL3-CS](https://github.com/ppy/SDL3-CS)
 
-And everyone PKForge credits:
+From PKForge:
 
 - [PKHeX](https://github.com/kwsch/PKHeX) by Kaphotics and every contributor over the
   years, the engine everything runs on
