@@ -258,6 +258,9 @@ internal sealed partial class SettingsPage : TouchOverlay
             _ = BadAppleEgg.PlayAsync(Host);
         });
         a.Text(AboutCard.Site, LeanSheet.Q(X - 6, 214) + 11, s.V(214), t.ColdInk, shade: t.Shade);
+#if DESKTOP
+        a.Text(DesktopLogo.Port, LeanSheet.Q(X - 6, 230) + 11, s.V(230), t.Ink, shade: t.Shade);
+#endif
 
         float At(float y) => LeanSheet.Q(X + 226, y);
         a.Text("PKForge", At(36), s.V(36), t.Rim, 48, shade: t.Shade);
