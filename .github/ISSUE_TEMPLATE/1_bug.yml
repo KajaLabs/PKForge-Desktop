@@ -42,8 +42,8 @@ body:
         - Battle tools
         - Poképark or Pokéwalker
         - Achievements or the Hall of Fame
-        - Widgets
-        - Touch, buttons or the second screen
+        - Mouse, keyboard, controller or the second window
+        - Installing or updating
         - Sprites, themes or sound
         - Something else
     validations:
@@ -69,16 +69,31 @@ body:
   - type: input
     id: version
     attributes:
-      label: PKForge version
-      description: In Settings > Help and about (Help in the touch layout) > About PKForge.
-      placeholder: 3.3.0
+      label: PKForge Desktop version
+      description: In Settings > Help. The first number, not PKForge's own.
+      placeholder: 1.0.1
     validations:
       required: true
-  - type: input
-    id: device
+  - type: dropdown
+    id: system
     attributes:
-      label: Device
-      placeholder: AYN Thor, or Galaxy S23 on Android 15 in the touch layout
+      label: System
+      options:
+        - Windows
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Which download
+      options:
+        - setup.exe
+        - zip
+        - tar.gz
+        - I built it myself
     validations:
       required: true
   - type: textarea
@@ -87,5 +102,5 @@ body:
       label: Screenshots, save and logs
       description: |
         Drop them here. GitHub refuses .sav files, so zip your save first.
-        For a crash, Settings > Help and about (Help in the touch layout) > Share logs gives you a zip to attach.
+        For a crash, Settings > Help > Share logs gives you a zip to attach.
         Everything you post here is public.

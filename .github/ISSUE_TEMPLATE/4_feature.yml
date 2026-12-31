@@ -21,9 +21,9 @@ body:
   - type: input
     id: context
     attributes:
-      label: Game and device
+      label: Game and system
       description: If it matters.
-      placeholder: Black 2, on a phone
+      placeholder: Black 2, on Windows
   - type: checkboxes
     id: checks
     attributes:

@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Guide
+  - name: Desktop guide
+    url: https://github.com/KajaLabs/PKForge-Desktop/blob/desktop/docs/DESKTOP.md
+    about: Emulators, controls, updates and where files are kept.
+  - name: PKForge wiki
     url: https://github.com/sofianeelhor/PKForge/wiki
     about: How to start, link an emulator and pick the right folder.
