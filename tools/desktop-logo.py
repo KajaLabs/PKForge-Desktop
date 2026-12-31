@@ -5,14 +5,38 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACK = os.path.join(ROOT, "src/PKForge.Desktop/Packaging")
-LIGHT, MID, DARK = (66, 191, 232, 255), (39, 137, 205, 255), (20, 18, 29, 255)
-SCREEN, LINE, GLARE = (22, 44, 92, 255), (31, 62, 122, 255), (45, 84, 154, 255)
+LOGOS = os.path.join(ROOT, "src/PKForge.App/Resources/UI/logo")
+DARK, WHITE = (20, 18, 29, 255), (255, 255, 255, 255)
+
+
+def colours(scheme):
+    """The colours of one of the app's schemes, from PKForge's logo in it: its dark outline and its two blues."""
+    global SCHEME, LIGHT, MID, SCREEN, LINE, GLARE, WORD
+    SCHEME = scheme
+    count = {}
+    for p in Image.open(os.path.join(LOGOS, scheme + ".png")).convert("RGBA").getdata():
+        if p[3] and p != DARK:
+            count[p] = count.get(p, 0) + 1
+    LIGHT, MID = sorted(count, key=count.get, reverse=True)[:2]
+    if scheme == "water":  # Its own blues would be lost on a screen.
+        LIGHT, MID = (46, 126, 240, 255), (22, 66, 178, 255)
+    if scheme == "default":
+        SCREEN, LINE, GLARE = (22, 44, 92, 255), (31, 62, 122, 255), (45, 84, 154, 255)
+    else:
+        SCREEN, LINE, GLARE = (tuple(round(a + (b - a) * part) for a, b in zip(DARK, LIGHT)) for part in (0.14, 0.24, 0.38))
+    # A word on the light colour: dark, unless that one is dark itself.
+    WORD = DARK if LIGHT[0] * 0.3 + LIGHT[1] * 0.59 + LIGHT[2] * 0.11 > 75 else WHITE
+
+
+colours("default")
 
 
 def mark():
     """The logo, one pixel to each of its own."""
-    art = Image.open(os.path.join(ROOT, "src/PKForge.App/Resources/UI/logo/default.png")).convert("RGBA")
+    art = Image.open(os.path.join(LOGOS, SCHEME + ".png")).convert("RGBA")
     art = art.resize((art.width // 4, art.height // 4), Image.NEAREST)
+    if SCHEME == "water":
+        art.putdata([LIGHT if p == (26, 0, 150, 255) else MID if p == (6, 12, 64, 255) else p for p in art.getdata()])
     return art.crop(art.getbbox())
 
 
@@ -98,17 +122,26 @@ def write(d, letters, text, x, y, step, fill, grow=(0, 0, 0, 0)):
     return x - step
 
 
-def banner(art):
-    im = Image.new("RGBA", (260, 76))
-    im.alpha_composite(art, (4, 6))
+def tag():
+    """DESKTOP on a plate."""
+    im = Image.new("RGBA", (120, 20))
     d = ImageDraw.Draw(im)
-    write(d, NAME, "PKForge", 78, 5, 3, DARK, (1, 1, 2, 2))
-    end = write(d, NAME, "PKForge", 78, 5, 3, (255, 255, 255, 255))
-    right = write(d, TAG, "DESKTOP", 84, 53, 2, DARK) + 5
-    block(d, 77, 48, right + 1, 71, DARK, 1)
-    block(d, 78, 49, right, 70, LIGHT, 1)
-    write(d, TAG, "DESKTOP", 84, 53, 2, DARK)
-    return im.crop((0, 0, end + 6, 76))
+    right = write(d, TAG, "DESKTOP", 7, 3, 2, DARK) + 5
+    block(d, 0, 0, right + 1, 19, DARK, 1)
+    block(d, 1, 1, right, 18, LIGHT, 1)
+    write(d, TAG, "DESKTOP", 7, 3, 2, WORD)
+    return im.crop((0, 0, right + 2, 20))
+
+
+def banner(art):
+    """The words are as tall as the monitor: PKForge from its top, DESKTOP down to its foot."""
+    im = Image.new("RGBA", (260, 62))
+    im.alpha_composite(art, (0, 0), (0, 1, 64, 63))
+    d = ImageDraw.Draw(im)
+    write(d, NAME, "PKForge", 74, 1, 3, DARK, (1, 1, 2, 2))
+    end = write(d, NAME, "PKForge", 74, 1, 3, WHITE)
+    im.alpha_composite(tag(), (73, 41))
+    return im.crop((0, 0, end + 2, 62))
 
 
 def big(im, side):
@@ -129,3 +162,13 @@ docs = os.path.join(ROOT, "docs/images")
 faces[512].save(os.path.join(docs, "logo-desktop.png"))
 wide = banner(art)
 wide.resize((wide.width * 5, wide.height * 5), Image.NEAREST).save(os.path.join(docs, "logo-desktop-banner.png"))
+
+# The app's own, one pixel to each, in every scheme.
+own = os.path.join(ROOT, "src/PKForge.Desktop/Assets/logo")
+os.makedirs(own, exist_ok=True)
+for name in sorted(os.listdir(LOGOS)):
+    colours(name[:-4])
+    art = icon()
+    art.save(os.path.join(own, SCHEME + ".png"))
+    banner(art).save(os.path.join(own, SCHEME + "-wide.png"))
+    tag().save(os.path.join(own, SCHEME + "-tag.png"))

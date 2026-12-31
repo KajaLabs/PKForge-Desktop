@@ -261,7 +261,11 @@ internal sealed partial class SettingsPage : TouchOverlay
 
         float At(float y) => LeanSheet.Q(X + 226, y);
         a.Text("PKForge", At(36), s.V(36), t.Rim, 48, shade: t.Shade);
+#if DESKTOP
+        var version = $"v{AppInfo.Current.VersionString}";
+#else
         var version = _home.Version;
+#endif
         var room = s.Width - 10 - At(36) - ChipArt.Measure("PKForge", 48) - 12;
         var (told, size) = TouchArt.Sized(version, room);
         a.Text(told, s.Width - 10, s.V(42), t.ColdInk, size, SKTextAlign.Right, t.Shade);

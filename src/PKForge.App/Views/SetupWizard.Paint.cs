@@ -360,6 +360,9 @@ internal sealed partial class SetupWizard
         c.Save();
         at.Page.Enter(c);
         var a = new ChipArt(c, at.Page);
+#if DESKTOP
+        if (_logo > 0) Logo(a, at);
+#endif
         if (_shots > 0) Shots(a, at);
         if (_links > 0) Links(a, at);
         if (_plates > 0) Plates(a, at);
@@ -385,6 +388,22 @@ internal sealed partial class SetupWizard
         var half = (bottom - top) / 2 * Slant;
         return [new(left + half, top, round), new(right + half, top, round), new(right - half, bottom, round), new(left - half, bottom, round)];
     }
+
+#if DESKTOP
+    private float _logo;
+
+    /// <summary>The desktop version's logo, over the welcome: in whole steps, and fading in and out.</summary>
+    private void Logo(ChipArt a, Places at)
+    {
+        if (DesktopLogo.Wide is not { } logo) return;
+        var u = at.Page.Unit;
+        var room = at.BoxTop - at.Head;
+        var step = MathF.Max(1, MathF.Floor(MathF.Min(at.Width * 0.74f / logo.Width, room * 0.45f / logo.Height) * u)) / u;
+        var (wide, tall) = (logo.Width * step, logo.Height * step);
+        using var ink = new SKPaint { Color = SKColors.White.WithAlpha((byte)(255 * _logo)) };
+        a.Canvas.DrawImage(logo, SKRect.Create(MathF.Round((at.Width - wide) / 2 * u) / u, MathF.Round((at.Head + (room - tall) / 2) * u) / u, wide, tall), ChipArt.Nearest, ink);
+    }
+#endif
 
     // ── How you play ───────────────────────────────────────────────────────
 

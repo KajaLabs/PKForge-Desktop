@@ -46,6 +46,7 @@
     <!-- AAC has no free decoder that comes with every system: the same sounds in Ogg, under the names the app knows. -->
     <PackageAsset Include="Assets/sounds/*.ogg" LogicalName="sounds/%(Filename).m4a" />
     <PackageAsset Include="Assets/badapple/*.ogg" LogicalName="badapple/%(Filename).m4a" />
+    <PackageAsset Include="Assets/logo/*.png" LogicalName="ui/logo/desktop/%(Filename)%(Extension)" />
     <PackageAsset Include="Assets/licenses/*" LogicalName="licenses/%(Filename)%(Extension)" />
     <Content Include="@(PackageAsset)" Link="assets/%(LogicalName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>

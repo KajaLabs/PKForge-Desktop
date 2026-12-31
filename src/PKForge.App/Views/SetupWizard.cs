@@ -349,7 +349,13 @@ internal sealed partial class SetupWizard : ISystemBackHandler, IPadSounds
     private async Task<bool> HelloAsync(bool returning)
     {
         Say(SetupPlan.Hello(returning));
+#if DESKTOP
+        await MoveAsync(300, v => _logo = v);
         await AskAsync(new(0, 0, 0));
+        await MoveAsync(200, v => _logo = 1 - v);
+#else
+        await AskAsync(new(0, 0, 0));
+#endif
         return true;
     }
 

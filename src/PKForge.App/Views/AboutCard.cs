@@ -35,6 +35,9 @@ internal static class AboutCard
     /// <summary>The logo pixel for pixel as it was drawn, nothing around it.</summary>
     internal static SKImage? Drawing()
     {
+#if DESKTOP
+        if (DesktopLogo.Mark is { } own) return own;
+#endif
         if (Drawn.TryGetValue(T.Id, out var image)) return image;
         using var file = ThemeLogo.Png() is { } png ? SKBitmap.Decode(png) : null;
         if (file is null) return null;
@@ -67,14 +70,34 @@ internal static class AboutCard
 
         // The logo, big and straight, with the project's address under it.
         var logoBox = SKRect.Create(card.Left + 55, card.Top + 124, Logo, Logo);
+#if DESKTOP
+        if (DesktopLogo.Mark is { } mark)
+        {
+            // Whole steps: each of its pixels is as big as the next.
+            var side = MathF.Max(1, MathF.Floor(Logo * unit / mark.Height)) * mark.Height / unit;
+            c.DrawImage(mark, SKRect.Create(logoBox.MidX - side / 2, card.Top + 300 - side / 2, side, side), new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+        }
+        void Line(string text, float y, float size, SKColor ink) => SummaryInk.Draw(c, text, logoBox.MidX - SummaryInk.Width(text, size) / 2, SummaryInk.Center(card.Top + y, size), size, ink);
+        Line(DesktopLogo.Port, 512, SmallSize, Pksm.Ink);
+        Line(DesktopLogo.Site, 544, LinkSize, T.Rim);
+        Line(Site, 592, LinkSize, T.Rim);
+#else
         if (scene.Logo is { } logo)
             c.DrawImage(logo, logoBox, new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
         const string link = Site;
         SummaryInk.Draw(c, link, logoBox.MidX - SummaryInk.Width(link, LinkSize) / 2, SummaryInk.Center(card.Top + 544, LinkSize), LinkSize, T.Rim);
+#endif
 
         var x = card.Left + Column;
         var right = card.Right - 30;
         LevelCard.Outlined(c, "PKForge", x, SummaryInk.Center(card.Top + 92, NameSize), NameSize, Pksm.Ink);
+#if DESKTOP
+        if (DesktopLogo.Tag is { } word)
+        {
+            var step = MathF.Max(1, MathF.Floor(54 * unit / word.Height)) / unit;
+            c.DrawImage(word, SKRect.Create(x + SummaryInk.Width("PKForge", NameSize) + 18, card.Top + 122 - word.Height * step, word.Width * step, word.Height * step), new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None));
+        }
+#endif
         SummaryInk.Draw(c, Tagline, x, SummaryInk.Center(card.Top + 162, LineSize), LineSize, Pksm.InkSoft);
 
         // The version on a gold tag.
