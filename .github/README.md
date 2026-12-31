@@ -22,7 +22,7 @@ Get it from the [latest release](https://github.com/KajaLabs/PKForge-Desktop/rel
 | macOS 14 and later (experimental) | `osx-arm64` (Apple silicon) or `osx-x64` (Intel) |
 | Linux | `linux-x64` |
 
-Builds aren't signed. On Windows, click **More info** > **Run anyway**. On macOS, run `xattr -dr com.apple.quarantine PKForge.app` first. The macOS version is experimental: it hasn't been tested on a real Mac yet, reports welcome.
+Builds aren't signed. On Windows, click **More info** > **Run anyway**. On macOS, run `xattr -dr com.apple.quarantine PKForge.app` first. The macOS version hasn't been tested on a real Mac yet. Reports are welcome.
 
 New PKForge releases get built here automatically.
 
@@ -31,15 +31,17 @@ New PKForge releases get built here automatically.
 - Mouse, keyboard and controller support
 - Works with PC emulators: mGBA, melonDS, RetroArch, Dolphin, Azahar, Ryujinx, Eden and [more](../docs/DESKTOP.md#emulators)
 - The Windows setup version can update itself
+- The second screen is a separate window, off by default
+- The Pokéwalker walks while PKForge is open
 - No home-screen widgets
 
-Everything else is the same, including ROM hack support. See the [PKForge wiki](https://github.com/sofianeelhor/PKForge/wiki) for the app itself and the [desktop guide](../docs/DESKTOP.md) for controls, folders and building.
+ROM hack support is the same. See the [PKForge wiki](https://github.com/sofianeelhor/PKForge/wiki) for the app itself and the [desktop guide](../docs/DESKTOP.md) for controls, folders and building.
 
 Close the game before editing and keep a backup of the save.
 
 ## Bugs
 
-Report bugs here, not on the PKForge repo.
+[Report bugs here](https://github.com/KajaLabs/PKForge-Desktop/issues/new/choose), not on the PKForge repo.
 
 ## Credits
 
