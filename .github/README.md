@@ -43,3 +43,13 @@ Open an issue here, not on the PKForge repo. They didn't make this port.
 PKForge is made by [sofianeelhor and contributors](https://github.com/sofianeelhor/PKForge). The logo is based on the original by [spritedmistery](https://www.instagram.com/spritedmistery/). Full list in [PKForge's credits](../README.md#credits).
 
 GPLv3, same as PKForge. Some art, fonts and data have their own licences, listed in the credits. Not affiliated with Nintendo, Game Freak, The Pokémon Company or the PKForge team.
+
+---
+
+<p align="center">
+  Desktop port by<br /><br />
+  <a href="https://github.com/KajaLabs"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../docs/images/kajalabs-dark.png" />
+    <img src="../docs/images/kajalabs-light.png" alt="KajaLabs" width="200" />
+  </picture></a>
+</p>
