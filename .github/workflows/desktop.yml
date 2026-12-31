@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [desktop]
-    paths-ignore: ['**.md', 'docs/**']
+    paths-ignore: ['**.md', 'docs/**', 'tests/Windows/**', '.github/**']
 
 concurrency: desktop-release
 

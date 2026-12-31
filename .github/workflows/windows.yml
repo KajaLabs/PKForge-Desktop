@@ -1,0 +1,35 @@
+# Installs the latest release on Windows and tries it.
+name: windows
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [desktop]
+    types: [completed]
+  push:
+    branches: [desktop]
+    paths: ['tests/Windows/**', '.github/workflows/windows.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Try the setup
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern '*-setup.exe' --dir "$env:RUNNER_TEMP\release"
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction SilentlyContinue
+          tests/Windows/check.ps1 (Get-Item "$env:RUNNER_TEMP\release\*-setup.exe").FullName "$env:RUNNER_TEMP\pictures"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/pictures
