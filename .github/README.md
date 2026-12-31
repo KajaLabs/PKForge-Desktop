@@ -40,9 +40,63 @@ Open an issue here, not on the PKForge repo. They didn't make this port.
 
 ## Credits
 
-PKForge is made by [sofianeelhor and contributors](https://github.com/sofianeelhor/PKForge). The logo is based on the original by [spritedmistery](https://www.instagram.com/spritedmistery/). Full list in [PKForge's credits](../README.md#credits).
+- [PKForge](https://github.com/sofianeelhor/PKForge) by sofianeelhor and contributors, the app this is a port of
+- [Avalonia](https://avaloniaui.net) and [Avalonia.Controls.Maui](https://github.com/AvaloniaUI/Avalonia.Controls.Maui), the desktop window (MIT)
+- [SDL](https://www.libsdl.org), controllers and sound (zlib), through [SDL3-CS](https://github.com/ppy/SDL3-CS)
 
-GPLv3, same as PKForge. Some art, fonts and data have their own licences, listed in the credits. Not affiliated with Nintendo, Game Freak, The Pokémon Company or the PKForge team.
+And everyone PKForge credits:
+
+- [PKHeX](https://github.com/kwsch/PKHeX) by Kaphotics and every contributor over the
+  years, the engine everything runs on
+- [spritedmistery](https://www.instagram.com/spritedmistery/), the PKForge logo, the app's
+  look, its color schemes and logos (the Gengar, Delta and shiny achievement themes included),
+  its buttons, and the Poképark's map
+- [Anti](https://tristan-serva-com.l.ink/), the music
+- [Leaf](https://www.instagram.com/leaf.bro/), the sound effects of the menus and the voices of
+  the talking boxes
+- AlchemyBats, the tileset the Poképark's map is built on (tiles by AlchemyBats)
+- [PKHeX-Plugins / Auto Legality Mod](https://github.com/santacrab2/PKHeX-Plugins), the
+  offline legalizer built into the app
+- [Project Pokémon's EventsGallery](https://github.com/projectpokemon/EventsGallery), the
+  Wonder Cards of the Mystery Gift database
+- [FlagsEditorEX](https://github.com/fattard/FlagsEditorEXPlugin) by fattard, the names of
+  Legends: Z-A's flags in the flag editor (GPL-3.0)
+- [PKSM](https://github.com/FlagBrew/PKSM), the pixel chrome this UI builds on (GPL-3,
+  see [UI attribution](../src/PKForge.App/Resources/UI/ATTRIBUTION.md))
+- [SteamGridDB](https://www.steamgriddb.com), cartridge icons, second-screen logos, and
+  hero banners for the game library (community submissions; see
+  [game art attribution](../src/PKForge.App/Resources/GameArt/ATTRIBUTION.md))
+- [Pokémon Showdown](https://pokemonshowdown.com) by [Smogon](https://www.smogon.com) and
+  the artists of its sprite projects, front sprites and box icons; its tiers and random
+  battle sets (MIT, see [battle data attribution](../src/PKForge.Domain/Resources/ATTRIBUTION.md))
+- [Smogon usage statistics](https://www.smogon.com/stats/), through
+  [data.pkmn.cc](https://data.pkmn.cc), the numbers of the battle helper
+- [PMDCollab SpriteCollab](https://sprites.pmdcollab.org) and its artists, the Poképark's
+  animated sprites and portraits (CC BY-NC 4.0), fetched at runtime and credited by name in
+  the park
+- [PokeAPI](https://pokeapi.co), item art and cries fetched at runtime and cached on device,
+  and the evolution data of the Poképark (BSD-3)
+- [Open-Meteo](https://open-meteo.com), the Poképark's real weather (CC BY 4.0)
+- The data of the ROM hacks: [PUSE](https://github.com/Zannael/PUSE) (Unbound, MIT),
+  [Rad-Red-4.1-Team-Exporter](https://github.com/eliyahu1702/Rad-Red-4.1-Team-Exporter),
+  [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion) by RHH,
+  [soulgold](https://github.com/Eemeliri/soulgold),
+  the Elite Redux team, G0LD and Ruki Studios (GS Chronicles), Team Lumi and
+  [BlupBlurp](https://github.com/BlupBlurp) (Luminescent Platinum), and the artists of the hacks' own sprites (see
+  [sprite attribution](../src/PKForge.App/Resources/Showdown/ATTRIBUTION.md))
+- Fonts: NDS12 by [Caveras](https://www.caveras.net) (CC BY-NC-SA 3.0) and Rounded M+ by The
+  Rounded M+ Project Authors (SIL OFL 1.1)
+- [ZXing.Net](https://github.com/micjahn/ZXing.Net), QR codes (Apache-2.0)
+- [game-icons.net](https://game-icons.net) (CC-BY 3.0, © Lorc, Delapouite, Guard13007,
+  Carl Olsen and other contributing artists), UI symbols
+- [Bulbagarden Archives](https://archives.bulbagarden.net), Pokérus status sprites
+- Sprites and Pokémon names © Nintendo, Creatures Inc., GAME FREAK inc.
+
+The desktop logo is based on spritedmistery's PKForge logo.
+
+## License
+
+GPLv3, same as PKForge. Some art, fonts and data have their own licenses, listed above. Not affiliated with Nintendo, Game Freak, The Pokémon Company or the PKForge team.
 
 ---
 
