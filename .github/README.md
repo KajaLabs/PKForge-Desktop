@@ -19,10 +19,10 @@ Get it from the [latest release](https://github.com/KajaLabs/PKForge-Desktop/rel
 | System | File |
 | --- | --- |
 | Windows 10 and later | `setup.exe`, or the `win-x64` zip (no install) |
-| macOS 14 and later | `osx-arm64` (Apple silicon) or `osx-x64` (Intel) |
+| macOS 14 and later (experimental) | `osx-arm64` (Apple silicon) or `osx-x64` (Intel) |
 | Linux | `linux-x64` |
 
-Builds aren't signed. On Windows, click **More info** > **Run anyway**. On macOS, run `xattr -dr com.apple.quarantine PKForge.app` first. The Mac builds are untested on real hardware, reports welcome.
+Builds aren't signed. On Windows, click **More info** > **Run anyway**. On macOS, run `xattr -dr com.apple.quarantine PKForge.app` first. The macOS version is experimental: it hasn't been tested on a real Mac yet, reports welcome.
 
 New PKForge releases get built here automatically.
 

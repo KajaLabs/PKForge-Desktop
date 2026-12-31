@@ -12,7 +12,7 @@ On Linux, unpack and run `./PKForge`. .NET is included.
   settings, the Bank and restore points.
   - Black window: run `PKForge.exe --software`
   - Wine: use the Linux build, this one can crash
-- **macOS** 14 or later. Not notarized: run `xattr -dr com.apple.quarantine PKForge.app` before the first start.
+- **macOS** 14 or later, experimental: not tested on a real Mac yet. Not notarized: run `xattr -dr com.apple.quarantine PKForge.app` before the first start.
 - **Linux** x64, glibc. Needs X11 or XWayland, fontconfig, and GTK 3 or a desktop portal for the file dialogs.
   `./install.sh` adds it to the applications menu, `./install.sh --remove` takes it out.
 
