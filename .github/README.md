@@ -106,7 +106,6 @@ GPLv3, same as PKForge. Some art, fonts and data have their own licenses, listed
 ---
 
 <p align="center">
-  Desktop port by<br /><br />
   <a href="https://github.com/KajaLabs"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="../docs/images/kajalabs-dark.png" />
     <img src="../docs/images/kajalabs-light.png" alt="KajaLabs" width="200" />
